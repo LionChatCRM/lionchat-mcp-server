@@ -966,9 +966,9 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
       field '{{conversation.team_id}}', valueType 'team', values:[ids]. values VAZIO: has_team = TEM
       qualquer equipe, not_team = SEM equipe; com ids: esta / nao esta em uma delas), conversation_has_ai_agent/conversation_no_ai_agent
       (IA ativa/inativa na conversa; not_ai_agent = sinonimo de no_ai_agent),
-    instagram_follows_us/instagram_not_follows_us, instagram_followed_by_us/instagram_not_followed_by_us,
+    instagram_follows_us/instagram_not_follows_us,
       instagram_verified/instagram_not_verified (NOVO 2026-11-30 — conferem NA HORA no Instagram: a pessoa
-      segue a conta? a conta segue a pessoa? perfil verificado? field '_instagram_profile', sem value,
+      segue a conta? perfil verificado? field '_instagram_profile', sem value,
       valueType null). Seguidores: field '_instagram_followers', valueType 'instagram_followers', operator
       greater_than/less_than/number_range (value "100-500"). Consulta que FALHA (conversa que nao e do
       Instagram, pessoa que so comentou e nunca mandou Direct, bloqueio, Meta fora) NAO casa nenhuma,

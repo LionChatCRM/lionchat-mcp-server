@@ -749,7 +749,6 @@ APARECE errada pro cliente. Pares corretos:
 | Sem agente de IA | `_ai_agent_check` | `conversation_no_ai_agent` | `null` (não mande `""`) |
 | Sem agente humano | `_agent_check` | `conversation_no_agent` | `null` (não mande `""`) |
 | Instagram: segue / não segue a conta | `_instagram_profile` | `instagram_follows_us` / `instagram_not_follows_us` | `null` |
-| Instagram: a conta segue / não segue a pessoa | `_instagram_profile` | `instagram_followed_by_us` / `instagram_not_followed_by_us` | `null` |
 | Instagram: perfil verificado / não verificado | `_instagram_profile` | `instagram_verified` / `instagram_not_verified` | `null` |
 | Instagram: seguidores | `_instagram_followers` | `greater_than` / `less_than` / `number_range` | `instagram_followers` |
 
