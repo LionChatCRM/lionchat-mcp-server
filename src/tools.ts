@@ -502,7 +502,7 @@ function registerListCategoriesTool(
 // Helps LLMs build correct flow_data without hitting trial-and-error on
 // node types, action keys, source handles, etc.
 function registerFlowsSchemaReferenceTool(server: McpServer): void {
-  const reference = `LIONCHAT FLOW BUILDER — SCHEMA REFERENCE (atualizado 2026-11-19)
+  const reference = `LIONCHAT FLOW BUILDER — SCHEMA REFERENCE (atualizado 2026-11-30)
 
 flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
 
@@ -893,8 +893,8 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
        regras por attr_key/attrSource -> valueType "attr_config" (NUNCA o tipo do dado, como "text");
        business_hours -> "time_range"; kanban_exists/kanban_in_stage -> "funnel_stage"; kanban_won/lost/
        snoozed -> "funnel_only"; conversation_has_label -> "labels_multi"; conversation_has_agent -> "agent";
-       conversation_no_agent / conversation_no_ai_agent / can_reply -> null (nunca ""); pagetrack_* ->
-       "pagetrack".) Desde 2026-11-14 a tela tambem reconhece a regra gravada com valueType vazio ou errado
+       conversation_no_agent / conversation_no_ai_agent / can_reply / instagram_* -> null (nunca "");
+       seguidores do Instagram -> "instagram_followers"; pagetrack_* -> "pagetrack".) Desde 2026-11-14 a tela tambem reconhece a regra gravada com valueType vazio ou errado
        (descobre pelo operador, pelo field e pelo attrSource) e salvar pela tela NAO apaga a regra — mas
        mande o valueType certo: e ele que a tela usa primeiro.
   EMPRESA DO CONTATO (NOVO 16/10 — card "Atributo da empresa", so com o modulo Empresas): regra
@@ -966,6 +966,13 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
       field '{{conversation.team_id}}', valueType 'team', values:[ids]. values VAZIO: has_team = TEM
       qualquer equipe, not_team = SEM equipe; com ids: esta / nao esta em uma delas), conversation_has_ai_agent/conversation_no_ai_agent
       (IA ativa/inativa na conversa; not_ai_agent = sinonimo de no_ai_agent),
+    instagram_follows_us/instagram_not_follows_us, instagram_followed_by_us/instagram_not_followed_by_us,
+      instagram_verified/instagram_not_verified (NOVO 2026-11-30 — conferem NA HORA no Instagram: a pessoa
+      segue a conta? a conta segue a pessoa? perfil verificado? field '_instagram_profile', sem value,
+      valueType null). Seguidores: field '_instagram_followers', valueType 'instagram_followers', operator
+      greater_than/less_than/number_range (value "100-500"). Consulta que FALHA (conversa que nao e do
+      Instagram, pessoa que so comentou e nunca mandou Direct, bloqueio, Meta fora) NAO casa nenhuma,
+      nem as negativas: cai no default — use o default como "nao foi possivel consultar".
     contact_has_label/contact_no_label/conversation_has_label/conversation_no_label
       (values = array de titulos ou string com virgula. ATENCAO 2026-08-18: escreva operator E
       field JUNTOS — conversa usa field '{{conversation.label}}', contato usa '{{contact.label}}';

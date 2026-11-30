@@ -748,6 +748,10 @@ APARECE errada pro cliente. Pares corretos:
 | Atributo do contato / conversa / card | (sem `field`) | `equal`, `contains`... + `attrSource` (`contact`/`conversation`/`card`) e `attr_key` | `attr_config` — NUNCA o tipo do dado (`text`, `number`) |
 | Sem agente de IA | `_ai_agent_check` | `conversation_no_ai_agent` | `null` (não mande `""`) |
 | Sem agente humano | `_agent_check` | `conversation_no_agent` | `null` (não mande `""`) |
+| Instagram: segue / não segue a conta | `_instagram_profile` | `instagram_follows_us` / `instagram_not_follows_us` | `null` |
+| Instagram: a conta segue / não segue a pessoa | `_instagram_profile` | `instagram_followed_by_us` / `instagram_not_followed_by_us` | `null` |
+| Instagram: perfil verificado / não verificado | `_instagram_profile` | `instagram_verified` / `instagram_not_verified` | `null` |
+| Instagram: seguidores | `_instagram_followers` | `greater_than` / `less_than` / `number_range` | `instagram_followers` |
 
 Desde 14/11/2026 a tela reconhece sozinha a regra gravada com `valueType` vazio ou com o tipo do dado (descobre
 pelo operador, pelo campo e pelo `attrSource`) — antes ela abria a linha EM BRANCO, com o fluxo funcionando. Mesmo
