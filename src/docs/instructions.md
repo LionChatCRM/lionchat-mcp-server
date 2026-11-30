@@ -31,9 +31,18 @@ Comprovado em produção (24/07): a sessão que dizia "não há função de list
 - **Trabalho volumoso** (relatório de muitas conversas/cards): as listas são paginadas (25-100 por
   página) — faça em ETAPAS ao longo de várias respostas, acumulando os resultados; nunca desista
   por "excede o limite de uma execução". **Centenas ou milhares de CONVERSAS:** não pagine a lista
-  inteira — peça o arquivo com `lionchat_conversation_exports_create` (gerado em segundo plano, até
-  100.000 conversas, com caixa, contato, telefone, e-mail, situação, responsável, time e etiquetas),
+  inteira — peça o arquivo com `lionchat_conversation_exports_create` (gerado em segundo plano, sem
+  teto de linhas, com caixa, contato, telefone, e-mail, situação, responsável, time e etiquetas),
   confira com `lionchat_conversation_exports_show` e baixe com `lionchat_conversation_exports_download`.
+- **Exportação que responde 202 em vez do arquivo (27/11/2026):** `lionchat_kanban_items_export`,
+  `lionchat_sla_download` e `lionchat_csat_download` devolvem o CSV na hora só até 2.000 linhas. Acima
+  disso o arquivo é gerado em segundo plano e a resposta é `202` com `{id, status, status_url}`. Isso
+  NÃO é erro: avise a pessoa que o arquivo está sendo preparado, consulte
+  `lionchat_data_exports_show` a cada ~30 s (dezenas de milhares de linhas levam alguns minutos) e,
+  com `status: completed` e `file_available: true`, pegue o link com `lionchat_data_exports_download`
+  (vale 5 minutos; o arquivo fica 7 dias). Não repita o pedido enquanto espera. Para pedir direto em
+  segundo plano o arquivo de um funil de qualquer tamanho: `lionchat_data_exports_create`
+  (`kind: kanban_items`). A pessoa também recebe o aviso em Notificações, com o botão de baixar.
 - As ferramentas operam na **conta ATIVA** da sessão (não recebem account_id) — confira com
   `lionchat_current_account` e troque com `lionchat_switch_account` se precisar.
 - **Conexão com permissões escolhidas (só no conector remoto — Claude.ai, ChatGPT, conector do painel):** quem
@@ -364,6 +373,13 @@ QR Code desde 09/11/2026: sai UMA mensagem por vez por NUMERO, respeitando a esp
 vazio = 20/40). `daily_cap` = teto da campanha por dia, no maximo 1000 (vazio, zero ou acima = 1000; sem a chave = 500). O
 NUMERO nunca passa de 1000 mensagens de campanha por dia somando todas as campanhas dele: o excedente sai no dia seguinte, na
 hora em que a campanha comecou. Para mais de 1000 pessoas por dia, use a caixa oficial.
+O que a campanha de mensagem faz com a conversa (27/11/2026, oficial e QR Code): a mensagem entra na conversa que o
+contato já tem e a situação NÃO muda (resolvida continua resolvida; reabre quando o cliente responder); quem não tem
+conversa ganha uma `pending`. A campanha NÃO conta como resposta do atendimento (`waiting_since` não é zerado: quem
+esperava continua em não atendidas) e ENCERRA sem nota a pesquisa de satisfação pendente. Não diga ao usuário que "a
+campanha reabre as conversas". Disparo acima de 5.000 contatos é preparado em partes; se parar no meio,
+`trigger_rules.audience_error` vem com `kind: enqueue_interrupted`, `done` e `total` (avise o usuário e oriente a falar
+com o suporte; não recrie a campanha, quem já recebeu receberia de novo).
 
 ### Criar campanha de FLUXO (dispara um flow, não uma mensagem) — novo 28/07/2026
 ```
@@ -389,6 +405,20 @@ e pular evita que ela receba tudo em dobro. Quem está sendo atendido pela equip
 2. POST /flow_tools/{id}/run pra testar com parâmetros reais
 3. POST /flow_tools/{id}/assistants (assistant_ids) pra vincular ao AI Agente
 ```
+
+### Clonar um agente de IA para outra conta (novo 27/11/2026)
+```
+1. Na conta de ORIGEM: lionchat_captain_agent_transfers_export (assistant_id)
+2. lionchat_captain_agent_transfers_show até status completed
+3. lionchat_switch_account para a conta de DESTINO
+4. lionchat_captain_agent_transfers_import (source_transfer_id = id da exportação)
+5. lionchat_captain_agent_transfers_show até awaiting_confirmation -> MOSTRE a prévia e peça o OK
+6. lionchat_captain_agent_transfers_confirm (id da importação) -> _show até completed -> mostre report.notes
+```
+Vai o agente inteiro, menos chaves e senhas, usuários, caixas, times, número de WhatsApp, modelos da Meta, voz clonada e
+agente de ligação. O clone nasce PAUSADO com "(importado)" no nome. A pessoa precisa poder exportar agentes nas DUAS
+contas (senão o passo 4 responde 404). Nunca confirme sem mostrar a prévia: ela lista os sites externos que o agente
+chama e os fluxos que entram ligados.
 
 ### Mudar conta ativa (somente Conector OAuth)
 ```
@@ -497,6 +527,7 @@ Antes de escolher a ferramenta, cheque se a intenção bate com a coluna da dire
 | Só a contagem / números | `lionchat_conversations_meta` / `lionchat_reports_summary` | Não liste o conteúdo completo |
 | Criar contato | `lionchat_contacts_create` base (path `/contacts`) | NÃO use as variantes `_1` … `_9` |
 | Pausar a IA agora (botão de pânico) | `lionchat_captain_assistants_update` (`paused: true`, top-level) | — |
+| Clonar/copiar um agente de IA para outra conta | `lionchat_captain_agent_transfers_export` -> `_import` (source_transfer_id) -> `_confirm` | Ver "Clonar um agente de IA para outra conta" na seção 4; mostrar a prévia antes de confirmar |
 | Criar/editar **formulário público de captação** (página de captura própria) | `lionchat_lead_forms_create` / `_update` | Leia `lionchat://docs/formularios-publicos` ANTES — o desenho vai em `form_data` e só entra no ar depois do `publish` (que valida o desenho e pode voltar 422 com a lista de pendências). Caixa de WhatsApp vinculada (`inbox_id`) é obrigatória pra publicar. Escrita é só de administrador |
 | **Mandar um contrato pra assinar** / ver quem assinou / reenviar / cancelar / criar ou editar o modelo escrito | `lionchat_signature_envelopes_create` / `_list` / `_show` / `_resend` / `_cancel`; `lionchat_signature_documents_list` / `_create` / `_update`; `lionchat_signature_envelopes_sign_as_sender` (o remetente assina pelo painel) | Leia `lionchat://docs/assinatura-eletronica` ANTES. Modelo `text` a API cria e edita (texto com `{{contact.*}}`); PDF/Word só pela tela. Campo do modelo sem valor na ficha bloqueia o envio (422 `variaveis_sem_valor` com a lista); `422 escolher_caixa` = repita com `inbox_id`. Cada contrato consome 1 vaga do limite mensal. Modelo Word: `422 fila_cheia` = muita gente convertendo agora, repita em instantes; `422 conversor_indisponivel` = o serviço de conversão está fora (não é o arquivo) — avise o operador. Remetente assina pelo painel com `_sign_as_sender` (PNG em base64; `signature_method` drawn/typed + `typed_name`). Dois jeitos de mandar (27/10): `collection: 'ready'` (completa o que falta com `contact_data`; veja antes `lionchat_signature_documents_fill_fields`) ou `collection: 'form'` (a pessoa preenche pelo link); `message` vai junto. Documentos pedidos (`roles_layout.proof_requests` desde 29/10: documento com foto — `id_document` com `accepted_types` = os aceitos entre RG, CNH e CPF, a pessoa manda um deles (30/10) —, comprovante, selfie e documentos criados `custom_*`, cada um podendo ser anexado ao contrato e pedido das testemunhas; `ai_document_check` liga a conferência das fotos e dos PDFs de até 5 páginas pela IA da conta; documento criado aceita `description` só para a IA (30/10); o antigo `required_proofs` continua aceito): contrato fica `awaiting_approval` até a equipe aprovar — `lionchat_signature_envelopes_proofs` / `_approve_proofs` / `_reject_proofs` (as duas últimas mandam mensagem ao cliente: confirme antes; os arquivos só pela tela). Link do contrato para divulgar: `roles_layout.public_link` (29/10: a pessoa preenche um formulário e confirma o WhatsApp com um código). Caixa por onde saem todas as mensagens do contrato e o texto/modelo de cada uma (29/10): `roles_layout.communication`. Importar Word, pré-visualizar e baixar PDF: só pela tela (nesta área o conector não sobe o Word do modelo nem baixa o PDF) |
 | **Testar um formulário** antes de publicar | `lionchat_lead_forms_test_run` | Roda o RASCUNHO no motor real e desfaz tudo no fim — zero rastro. Mande `answers: [{node_id, value}]` (até 60) pra reproduzir um caminho; a resposta traz o bloco atual + o log do percurso |
@@ -610,7 +641,7 @@ Se uma ferramenta retornar erro:
 - `HTTP 404`: o recurso não existe → confirme o ID antes de tentar de novo
 - `HTTP 422`: parâmetro inválido → leia a mensagem, corrija
 - `HTTP 429`: rate limit → espere o tempo de `retry_after` (segundos; sem ele, 1 minuto) antes de retentar.
-  Com `reason: "api_weight"` a chave passou do limite de PESO no banco em leituras pesadas (listas, buscas,
+  Com `reason: "api_weight"` a pessoa (chave de API e login somados) passou do limite de PESO no banco em leituras pesadas (listas, buscas,
   filtros, relatórios) numa janela de 10 minutos: espere o `retry_after` (pode passar de 5 minutos) e, se o
   trabalho for ler muitas conversas, troque a paginação pela exportação em arquivo
   (`lionchat_conversation_exports_create`). Envio e gravação não são barrados por essa regra.

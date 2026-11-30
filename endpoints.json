@@ -4164,7 +4164,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/kanban_items/export",
   "title": "Exportar Items",
-  "description": "Exporta cards do Kanban em massa. **Requer perfil Administrador.**. Lista itens Kanban paginados (per_page padrão 25, máximo 100). Filtros disponíveis: priorities[], agent_id, value_min, value_max. Retorna meta (contadores) + payload (array de item Kanban). FILTRO DE DATA (02/09/2026): quatro eixos, cada um com janela fixa (_start/_end ISO) ou atalho relativo (_relative + _relative_days): criacao (date_*), entrada na etapa atual (stage_date_*), atualizacao (updated_date_*) e ganho/perdido em (closed_date_*). Operadores do atalho: today, yesterday (estes DOIS sem numero), last_days (ultimos N incluindo hoje), days_ago (o dia exato de N atras), days_before (mais de N atras). N inteiro 1..998; janela no fuso da CONTA. CUIDADO: operador invalido ou N invalido NAO da erro — o atalho e ignorado e a resposta volta MAIOR (ate 5.000 cards) com cara de filtrada; confira a contagem antes de qualquer acao em massa. Ver o resource de filtros.",
+  "description": "Exporta cards do Kanban em massa. **Requer perfil Administrador.**. Devolve um CSV com TODOS os cards do funil que passam nos filtros (não é paginado). Filtros disponíveis: priorities[], agent_id, value_min, value_max. Retorna meta (contadores) + payload (array de item Kanban). FILTRO DE DATA (02/09/2026): quatro eixos, cada um com janela fixa (_start/_end ISO) ou atalho relativo (_relative + _relative_days): criacao (date_*), entrada na etapa atual (stage_date_*), atualizacao (updated_date_*) e ganho/perdido em (closed_date_*). Operadores do atalho: today, yesterday (estes DOIS sem numero), last_days (ultimos N incluindo hoje), days_ago (o dia exato de N atras), days_before (mais de N atras). N inteiro 1..998; janela no fuso da CONTA. CUIDADO: operador invalido ou N invalido NAO da erro — o atalho e ignorado e a resposta volta MAIOR (ate 5.000 cards) com cara de filtrada; confira a contagem antes de qualquer acao em massa. Ver o resource de filtros. ARQUIVO GRANDE (27/11/2026): até 2.000 linhas a resposta é o CSV na hora, como sempre. Acima disso o arquivo é gerado em segundo plano e a resposta é 202 com {id, status, rows_done, rows_total, status_url} em vez do CSV: consulte com lionchat_data_exports_show (a cada ~30 s; arquivo de dezenas de milhares de linhas leva alguns minutos) e, com status completed e file_available true, baixe com lionchat_data_exports_download. Não repita o pedido enquanto espera: o mesmo pedido devolve a mesma exportação. Diga à pessoa que o arquivo está sendo preparado e que ela também recebe o aviso em Notificações.",
   "category": "Itens",
   "params": [
    {
@@ -4254,7 +4254,7 @@
     "description": "Agendamento ate (YYYY-MM-DD)"
    }
   ],
-  "returns": "NAO devolve JSON. Devolve um ARQUIVO CSV pra download (text/csv, anexo `kanban_items_<funil>_<data>.csv`), com cabecalho e uma linha por card: id, titulo, descricao, status, prioridade, valor, etapa (nome amigavel), funil, agentes, cliente, email, telefone, criado em, atualizado em, prazo, id da conversa, conversas vinculadas, ofertas e, desde 11/10/2026, \"Adiado ate\" (ultima coluna, data/hora no fuso da conta; na coluna status o card adiado sai como \"snoozed\"). Nao ha `meta` nem `payload` — o corpo e o CSV cru. `funnel_id` e OBRIGATORIO (sem ele volta 400 `{error}`). Filtros opcionais: priorities, statuses, value_min, value_max, agent_id, date_start/date_end (CRIACAO), stage_date_start/stage_date_end (quando o card ENTROU na etapa atual) e scheduled_date_start/scheduled_date_end. So exporta cards das caixas que o usuario pode ver.",
+  "returns": "CSV (até 2.000 cards) ou 202 + {id, status, status_url} quando o arquivo é gerado em segundo plano",
   "common_use_cases": [
    "Dashboard: contar/exibir itens Kanban",
    "Buscar com filtros antes de outra operação",
@@ -4263,7 +4263,9 @@
   "related_tools": [
    "lionchat_kanban_items_list",
    "lionchat_kanban_items_create",
-   "lionchat_kanban_items_show"
+   "lionchat_kanban_items_show",
+   "lionchat_data_exports_show",
+   "lionchat_data_exports_download"
   ]
  },
  {
@@ -4792,7 +4794,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/contact_exports/{export_id}/download",
   "title": "Baixar Exportação de Contatos",
-  "description": "Devolve {url} para baixar o CSV de UMA exportação. O endereço vale 5 MINUTOS — usar na hora, nunca guardar nem repassar como link permanente (é a lista de contatos da conta, dado pessoal). Arquivo com mais de 30 dias responde 410 (exportar de novo). Exige administrador ou cargo com contact_export_import.",
+  "description": "Devolve {url} para baixar o CSV de UMA exportação. O endereço vale 5 MINUTOS — usar na hora, nunca guardar nem repassar como link permanente (é a lista de contatos da conta, dado pessoal). Arquivo com mais de 7 dias (exportações a partir de 27/11/2026) responde 410 (exportar de novo). Exige administrador ou cargo com contact_export_import.",
   "category": "Contatos",
   "params": [
    {
@@ -4816,7 +4818,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/conversation_exports",
   "title": "Exportar Conversas (arquivo)",
-  "description": "Gera, em segundo plano, um arquivo CSV com as conversas que a pessoa vê na lista (mesma regra de visibilidade da tela). É o caminho certo para ler MUITAS conversas: em vez de paginar a lista centenas de vezes, peça o arquivo e baixe quando ficar pronto. Responde 202 com a exportação na situação queued; confira com lionchat_conversation_exports_show e baixe com lionchat_conversation_exports_download. Colunas: conversa, caixa, contato, telefone, email, situacao, responsavel, time, etiquetas, criada_em, ultima_atividade, adiada_ate (horário da conta). Teto de 100.000 conversas: acima disso a exportação fica partial (exported_count de total_count). Limites: uma em andamento por conta (409 export_running) e 5 por pessoa por dia (429 daily_limit; as que falharam não contam). Filtro inválido ou de outra conta = 422 invalid_filter. Exige administrador ou cargo com contact_export_import (o arquivo leva telefone e e-mail).",
+  "description": "Gera, em segundo plano, um arquivo CSV com as conversas que a pessoa vê na lista (mesma regra de visibilidade da tela). É o caminho certo para ler MUITAS conversas: em vez de paginar a lista centenas de vezes, peça o arquivo e baixe quando ficar pronto. Responde 202 com a exportação na situação queued; confira com lionchat_conversation_exports_show e baixe com lionchat_conversation_exports_download. Colunas: conversa, caixa, contato, telefone, email, situacao, responsavel, time, etiquetas, criada_em, ultima_atividade, adiada_ate (horário da conta). Sem teto de linhas desde 27/11/2026: conta grande só demora mais (a situação partial não é mais produzida). Limites: uma em andamento por conta (409 export_running) e 5 por pessoa por dia (429 daily_limit; as que falharam não contam). Filtro inválido ou de outra conta = 422 invalid_filter. Exige administrador ou cargo com contact_export_import (o arquivo leva telefone e e-mail).",
   "category": "Conversas",
   "params": [
    {
@@ -4903,7 +4905,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/conversation_exports/{export_id}",
   "title": "Situação de uma Exportação de Conversas",
-  "description": "Situação de UMA exportação (mesmos campos da lista). Quando status for completed ou partial e file_available for true, baixe com lionchat_conversation_exports_download. Espere alguns minutos entre as consultas; failed traz o motivo em error.",
+  "description": "Situação de UMA exportação (mesmos campos da lista). Quando status for completed (ou partial, em exportação antiga) e file_available for true, baixe com lionchat_conversation_exports_download. Espere alguns minutos entre as consultas; failed traz o motivo em error.",
   "category": "Conversas",
   "params": [
    {
@@ -4927,7 +4929,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/conversation_exports/{export_id}/download",
   "title": "Baixar Exportação de Conversas",
-  "description": "Devolve {url} para baixar o CSV de UMA exportação. O endereço vale 5 MINUTOS: usar na hora, nunca guardar nem repassar como link permanente (tem telefone e e-mail dos contatos). Arquivo vencido (30 dias) ou exportação sem arquivo responde 410. Só quem gerou baixa; o administrador baixa qualquer uma.",
+  "description": "Devolve {url} para baixar o CSV de UMA exportação. O endereço vale 5 MINUTOS: usar na hora, nunca guardar nem repassar como link permanente (tem telefone e e-mail dos contatos). Arquivo vencido (7 dias nas exportações geradas a partir de 27/11/2026) ou exportação sem arquivo responde 410. Só quem gerou baixa; o administrador baixa qualquer uma.",
   "category": "Conversas",
   "params": [
    {
@@ -16106,16 +16108,19 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/applied_slas/download",
   "title": "Exportar SLAs",
-  "description": "Exporta CSV das conversas que estouraram SLA. ENTERPRISE-only, Admin.",
+  "description": "Exporta CSV das conversas que estouraram SLA. ENTERPRISE-only, Admin. ARQUIVO GRANDE (27/11/2026): até 2.000 linhas a resposta é o CSV na hora, como sempre. Acima disso o arquivo é gerado em segundo plano e a resposta é 202 com {id, status, rows_done, rows_total, status_url} em vez do CSV: consulte com lionchat_data_exports_show (a cada ~30 s; arquivo de dezenas de milhares de linhas leva alguns minutos) e, com status completed e file_available true, baixe com lionchat_data_exports_download. Não repita o pedido enquanto espera: o mesmo pedido devolve a mesma exportação. Diga à pessoa que o arquivo está sendo preparado e que ela também recebe o aviso em Notificações.",
   "category": "SLA",
   "params": [],
-  "returns": "arquivo CSV (breached_conversation.csv)",
+  "returns": "CSV (até 2.000 linhas) ou 202 + {id, status, status_url}",
   "common_use_cases": [
    "Dashboard: contar/exibir políticas SLA",
    "Buscar com filtros antes de outra operação",
    "Auditoria/relatório de políticas SLA ativas"
   ],
-  "related_tools": []
+  "related_tools": [
+   "lionchat_data_exports_show",
+   "lionchat_data_exports_download"
+  ]
  },
  {
   "id": "lionchat_support_access_list",
@@ -23581,7 +23586,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/csat_survey_responses/download",
   "title": "Exportar CSAT",
-  "description": "Exporta CSV das respostas de CSAT.",
+  "description": "Exporta CSV das respostas de CSAT. ARQUIVO GRANDE (27/11/2026): até 2.000 linhas a resposta é o CSV na hora, como sempre. Acima disso o arquivo é gerado em segundo plano e a resposta é 202 com {id, status, rows_done, rows_total, status_url} em vez do CSV: consulte com lionchat_data_exports_show (a cada ~30 s; arquivo de dezenas de milhares de linhas leva alguns minutos) e, com status completed e file_available true, baixe com lionchat_data_exports_download. Não repita o pedido enquanto espera: o mesmo pedido devolve a mesma exportação. Diga à pessoa que o arquivo está sendo preparado e que ela também recebe o aviso em Notificações.",
   "category": "CSAT",
   "params": [
    {
@@ -23599,13 +23604,16 @@
     "description": "Fim do periodo. Aceita: unix em SEGUNDOS (o mais seguro), unix em milissegundos, ISO 8601 (com Z ou offset; sem offset vale a hora da conta) e data pura AAAA-MM-DD (dia INTEIRO no fuso da conta: inicio 00:00:00, fim 23:59:59). Texto ilegivel devolve 400 com a explicacao do formato."
    }
   ],
-  "returns": "arquivo CSV (csat_report.csv)",
+  "returns": "CSV (até 2.000 linhas) ou 202 + {id, status, status_url}",
   "common_use_cases": [
    "Dashboard: contar/exibir respostas CSAT",
    "Buscar com filtros antes de outra operação",
    "Auditoria/relatório de respostas CSAT ativas"
   ],
-  "related_tools": []
+  "related_tools": [
+   "lionchat_data_exports_show",
+   "lionchat_data_exports_download"
+  ]
  },
  {
   "id": "lionchat_campaigns_list",
@@ -33551,6 +33559,150 @@
   ]
  },
  {
+  "id": "lionchat_captain_agent_transfers_export",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/captain/agent_transfers/export",
+  "title": "Exportar Agente de IA (cópia inteira)",
+  "description": "Gera em segundo plano o pacote .zip com o agente INTEIRO: configuração, instruções, cenários, ferramentas personalizadas (sem a chave), fluxos-ferramenta e os fluxos que eles chamam, base de conhecimento pronta, perguntas e respostas (menos as nascidas de conversa), mídia, ofertas, funis, agendas e agendamentos, etiquetas e atributos usados. NÃO vão: chaves e senhas de ferramentas e fluxos, usuários, caixas, times, número de WhatsApp, modelos da Meta, voz clonada, agente de ligação. Responde 202 (status queued). Limite: 20 por conta por dia (429 daily_limit). Exige administrador ou cargo que gerencia o Agente de IA. Para CLONAR um agente de uma conta para outra pelo MCP: (1) na conta de ORIGEM (lionchat_switch_account), lionchat_captain_agent_transfers_export com o assistant_id; (2) acompanhe com lionchat_captain_agent_transfers_show até status completed; (3) troque para a conta de DESTINO e chame lionchat_captain_agent_transfers_import com source_transfer_id = id da exportação; (4) acompanhe com _show até awaiting_confirmation e MOSTRE a prévia à pessoa (sites externos que o agente chama, fluxos que entram ligados, efeito nos outros agentes, etiquetas que já existem, bloqueios); (5) só com o OK dela, lionchat_captain_agent_transfers_confirm; (6) acompanhe até completed e mostre a lista report.notes (o que preencher antes de despausar). O clone nasce PAUSADO e com '(importado)' no nome.",
+  "category": "Assistentes",
+  "params": [
+   {
+    "name": "assistant_id",
+    "type": "integer",
+    "location": "body",
+    "required": true,
+    "description": "ID do agente de IA a exportar (da conta ativa)"
+   }
+  ],
+  "returns": "a transferência (id, kind export, status queued)",
+  "common_use_cases": [
+   "Clonar um agente para outra conta",
+   "Guardar uma cópia do agente"
+  ],
+  "related_tools": [
+   "lionchat_captain_agent_transfers_show",
+   "lionchat_captain_agent_transfers_import",
+   "lionchat_captain_agent_transfers_download"
+  ]
+ },
+ {
+  "id": "lionchat_captain_agent_transfers_import",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/captain/agent_transfers/import",
+  "title": "Importar Agente de IA (de outra conta)",
+  "description": "Começa a importação de um agente na conta ATIVA a partir de uma exportação feita em OUTRA conta (source_transfer_id). A pessoa conectada precisa poder exportar agentes também na conta de origem; senão responde 404 source_not_found (igual a não existir). O arquivo é copiado e conferido em segundo plano e vira uma PRÉVIA (status awaiting_confirmation): NADA é gravado até lionchat_captain_agent_transfers_confirm. Uma importação por vez por conta (409 import_running). Exige administrador ou cargo que gerencia o Agente de IA. Para CLONAR um agente de uma conta para outra pelo MCP: (1) na conta de ORIGEM (lionchat_switch_account), lionchat_captain_agent_transfers_export com o assistant_id; (2) acompanhe com lionchat_captain_agent_transfers_show até status completed; (3) troque para a conta de DESTINO e chame lionchat_captain_agent_transfers_import com source_transfer_id = id da exportação; (4) acompanhe com _show até awaiting_confirmation e MOSTRE a prévia à pessoa (sites externos que o agente chama, fluxos que entram ligados, efeito nos outros agentes, etiquetas que já existem, bloqueios); (5) só com o OK dela, lionchat_captain_agent_transfers_confirm; (6) acompanhe até completed e mostre a lista report.notes (o que preencher antes de despausar). O clone nasce PAUSADO e com '(importado)' no nome.",
+  "category": "Assistentes",
+  "params": [
+   {
+    "name": "source_transfer_id",
+    "type": "integer",
+    "location": "body",
+    "required": true,
+    "description": "ID da exportação (kind export, status completed) feita na conta de origem"
+   }
+  ],
+  "returns": "a transferência (id, kind import, status queued)",
+  "common_use_cases": [
+   "Clonar um agente de uma conta para outra"
+  ],
+  "related_tools": [
+   "lionchat_captain_agent_transfers_show",
+   "lionchat_captain_agent_transfers_confirm",
+   "lionchat_captain_agent_transfers_export"
+  ]
+ },
+ {
+  "id": "lionchat_captain_agent_transfers_confirm",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/captain/agent_transfers/{id}/confirm",
+  "title": "Confirmar Importação de Agente",
+  "description": "Grava o agente da prévia na conta ativa (só de status awaiting_confirmation; 422 not_awaiting_confirmation fora disso; 410 file_unavailable se o arquivo já venceu, 7 dias). Antes de chamar, MOSTRE a prévia à pessoa e peça o OK: o agente pode trazer fluxos que entram ligados com gatilhos e ferramentas que chamam sites externos. Roda em segundo plano; acompanhe com lionchat_captain_agent_transfers_show até completed (o agente criado fica em imported_assistant_id, PAUSADO) e mostre report.notes.",
+  "category": "Assistentes",
+  "params": [
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da importação"
+   }
+  ],
+  "returns": "a transferência (status importing)",
+  "common_use_cases": [
+   "Concluir a clonagem de um agente depois de conferir a prévia"
+  ],
+  "related_tools": [
+   "lionchat_captain_agent_transfers_show"
+  ]
+ },
+ {
+  "id": "lionchat_captain_agent_transfers_show",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/captain/agent_transfers/{id}",
+  "title": "Situação de Exportação ou Importação de Agente",
+  "description": "Situação de UMA exportação ou importação de agente da conta ativa. Exportação: queued, running, completed ou failed (error = motivo); file_available diz se o arquivo ainda pode ser baixado. Importação: queued, running, awaiting_confirmation (preview pronto: counts, blocking = motivos que impedem, endpoints = sites externos e variáveis da conta que já têm valor e seriam enviadas, active_flows, other_agents, existing_labels), importing, completed (imported_assistant_id e report.notes = o que preencher) ou failed (error e report.errors). Espere alguns segundos entre as consultas.",
+  "category": "Assistentes",
+  "params": [
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da transferência"
+   }
+  ],
+  "returns": "a transferência com preview e report",
+  "common_use_cases": [
+   "Acompanhar uma exportação",
+   "Ler a prévia antes de confirmar",
+   "Ler a lista do fim"
+  ],
+  "related_tools": [
+   "lionchat_captain_agent_transfers_confirm",
+   "lionchat_captain_agent_transfers_list"
+  ]
+ },
+ {
+  "id": "lionchat_captain_agent_transfers_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/captain/agent_transfers",
+  "title": "Exportações e Importações de Agente",
+  "description": "Últimas 20 exportações e importações de agente da conta ativa (sem prévia e sem lista do fim; para isso use lionchat_captain_agent_transfers_show).",
+  "category": "Assistentes",
+  "params": [],
+  "returns": "lista em payload",
+  "common_use_cases": [
+   "Achar uma exportação feita antes"
+  ],
+  "related_tools": [
+   "lionchat_captain_agent_transfers_show"
+  ]
+ },
+ {
+  "id": "lionchat_captain_agent_transfers_download",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/captain/agent_transfers/{id}/download",
+  "title": "Link do Arquivo do Agente Exportado",
+  "description": "Devolve um link de 5 minutos para baixar o .zip de uma exportação concluída (o arquivo vale 7 dias). Para clonar para outra conta pelo MCP NÃO precisa baixar: use lionchat_captain_agent_transfers_import com source_transfer_id.",
+  "category": "Assistentes",
+  "params": [
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da exportação"
+   }
+  ],
+  "returns": "{ url }",
+  "common_use_cases": [
+   "Entregar à pessoa o arquivo do agente para guardar"
+  ],
+  "related_tools": [
+   "lionchat_captain_agent_transfers_export"
+  ]
+ },
+ {
   "id": "lionchat_captain_supervisor_show",
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/captain/supervisor",
@@ -36986,7 +37138,7 @@
     "type": "object",
     "location": "body",
     "required": false,
-    "description": "Configuracao do modelo (objeto, MESCLADO no update — mande so o que muda): signers (quantos titulares assinam, 1..), witnesses (testemunhas, 0..), sender_signs (bool: quem envia tambem assina, NO PAINEL), require_id_photo (bool: exige foto do documento na assinatura), validity_days (validade em dias contada do ENVIO; padrao 7; 1..365 — vira {{document.deadline}} no texto). O LEMBRETE NAO E MAIS CAMPO DO MODELO (2026-09-14): o reminder_days e a tarefa diaria das 10h foram REMOVIDOS. Quem lembra e um fluxo do cliente, com o texto e a caixa dele — gatilho signature_delivered (dispara por PESSOA), bloco Esperar em dias e condicao signature_status (person_not_signed + pending, logic and). NUNCA sugerir reminder_days. FORMATO: signers, witnesses e validity_days sao NUMEROS inteiros puros (ex.: {\"signers\": 2, \"witnesses\": 1, \"validity_days\": 7}) — lista ou objeto nesses campos derruba a lista de modelos de contrato da conta; sender_signs e require_id_photo sao true/false. field_prompts (27/10): como o formulario (jeito collection=form) pergunta cada dado — objeto {variavel: {label, description, placeholder}} (ex.: {\"contact.cpf\": {\"label\": \"Qual e o seu CPF?\", \"description\": \"Igual ao documento\", \"placeholder\": \"000.000.000-00\"}}); texto ate 200 caracteres; pergunta de variavel que o modelo nao usa e descartada; sem pergunta o formulario mostra o nome do campo. required_proofs (28/10): documentos que a pessoa manda antes de assinar — lista com id_document (documento com foto; ela escolhe um dos aceitos, RG, CNH ou CPF — ver accepted_types em proof_requests), selfie_with_document e address_proof (comprovante, foto ou PDF); [] = nenhum; outro valor = 422. Com algum, o contrato so fecha depois de a equipe aprovar (status awaiting_approval). public_link (28/10): link do contrato para divulgar — {enabled: true, inbox_id: <caixa de WhatsApp da conta>} (regenerate: true troca o endereco; o antigo para de funcionar). So para modelo com 1 assinante principal e sem sender_signs (422 com 'public_link' no texto). A leitura devolve {enabled, inbox_id, path} — o endereco e o dominio da instalacao + path (/contrato/<codigo>); salvar sem regenerate mantem o mesmo endereco. communication (29/10): a CAIXA do modelo e as mensagens — {inbox_id (WhatsApp da conta, oficial ou QR Code; vale para TODA mensagem dos contratos do modelo: codigo, link, copia assinada, pedido de documento de novo e o link para divulgar), code_message ({{codigo}}), invite_message, copy_message e proofs_again_message ({{link}}; {{contrato}} poe o nome; {{motivo}} no pedido de documento de novo) para caixa de QR Code; code_template, invite_template, copy_template, proofs_again_template ({name, language} de modelo do WhatsApp APROVADO com UMA variavel no corpo; o do codigo de Autenticacao) para caixa oficial; null tira}; o que nao vem fica o guardado. signature_methods (29/10): como a pessoa pode assinar — [\"drawn\",\"typed\"] (padrao), [\"drawn\"] ou [\"typed\"]; vazio ou outro valor = 422. proof_requests (29/10, substitui required_proofs, que continua aceito so com as tres antigas): lista de documentos pedidos [{key, label, accepts_pdf, attach_to_contract, from_witnesses, accepted_types, description}] — key = id_document | rg | cnh | cpf | selfie_with_document | address_proof | custom_<6 a 12 letras/numeros minusculos> (o criado EXIGE label de 1 a 60; VOCE escolhe a chave e mantem igual nas gravacoes seguintes — o servidor nao cria chave); aceita tambem [\"rg\",\"cnh\"]; maximo 12; DOCUMENTO COM FOTO (30/10): id_document com accepted_types = lista dos ACEITOS entre rg, cnh e cpf (um ou mais; ex.: {\"key\":\"id_document\",\"accepted_types\":[\"rg\",\"cnh\"]} = aceita RG OU CNH, a pessoa manda UM deles e a IA confere se a foto e do tipo que ela ESCOLHEU na pagina; sem a lista = os tres; lista vazia, tipo desconhecido ou accepted_types em outro item = 422); rg, cnh e cpf SOLTOS continuam aceitos mas cada um EXIGE aquele documento (os tres soltos = a pessoa manda os tres) — para \"RG ou CNH\" use sempre id_document com accepted_types; accepts_pdf so no comprovante e nos criados; attach_to_contract = o arquivo entra como paginas no contrato assinado (testemunha recebe a via SEM os anexos); from_witnesses = testemunha tambem manda (padrao: sim nos fixos, nao nos criados); mais de 10 arquivos anexados (itens anexar x pessoas) = 422. ai_document_check (29/10, true/false): a IA da OpenAI DA CONTA confere as fotos e, desde 30/10, os PDFs de ate 5 paginas (so com a chave cadastrada; gasta credito da conta; duvida pede outro arquivo e, da 2a em diante, a pessoa pode manter; falha da IA = arquivo aceito). description (30/10, so nos documentos criados custom_*, opcional, ate 300 caracteres): explica a IA o que o documento e alem do nome (ex.: \"comprovante de inscricao no conselho de classe, com o nome da pessoa\"); quem assina NAO ve; em documento fixo = 422. SELFIE DO ROSTO (19/11): proof_requests aceita a chave fixa 'selfie' (foto so do rosto, sem PDF; selfie_with_document continua sendo a selfie SEGURANDO o documento). DOCUMENTOS QUE VAO JUNTO (19/11): companions = [{\"document_id\": 12, \"signers\": \"all\"|\"principals\"}] = outros modelos da conta que saem no MESMO contrato, na ordem (maximo 5); all = todos do contrato assinam aquele documento, principals = so os assinantes principais (a testemunha nao ve nem assina); [] tira todos; a pessoa recebe UM link e assina UMA vez, e sai um PDF assinado por documento; conta como UM contrato no limite do mes; caixa, mensagens, documentos pedidos e validade sao os DESTE modelo (o principal); 422 para modelo de outra conta ou inexistente, o proprio modelo, signers desconhecido e mais de 5. ARQUIVO ENVIADO NA LINHA (24/11, Trello 1427): na tela cada linha de companions pode ser um arquivo Word/PDF enviado ali (vira documento escondido do contrato); pelo conector NAO da para criar essa linha (exige o envio do arquivo pela tela). Na leitura ela vem com attached: true; ao regravar, mande-a com o mesmo document_id, signers e, se quiser, name e field_map."
+    "description": "Configuracao do modelo (objeto, MESCLADO no update — mande so o que muda): signers (quantos titulares assinam, 1..), witnesses (testemunhas, 0..), sender_signs (bool: quem envia tambem assina, NO PAINEL), require_id_photo (bool: exige foto do documento na assinatura), validity_days (validade em dias contada do ENVIO; padrao 7; 1..365 — vira {{document.deadline}} no texto). O LEMBRETE NAO E MAIS CAMPO DO MODELO (2026-09-14): o reminder_days e a tarefa diaria das 10h foram REMOVIDOS. Quem lembra e um fluxo do cliente, com o texto e a caixa dele — gatilho signature_delivered (dispara por PESSOA), bloco Esperar em dias e condicao signature_status (person_not_signed + pending, logic and). NUNCA sugerir reminder_days. FORMATO: signers, witnesses e validity_days sao NUMEROS inteiros puros (ex.: {\"signers\": 2, \"witnesses\": 1, \"validity_days\": 7}) — lista ou objeto nesses campos derruba a lista de modelos de contrato da conta; sender_signs e require_id_photo sao true/false. field_prompts (27/10): como o formulario (jeito collection=form) pergunta cada dado — objeto {variavel: {label, description, placeholder}} (ex.: {\"contact.cpf\": {\"label\": \"Qual e o seu CPF?\", \"description\": \"Igual ao documento\", \"placeholder\": \"000.000.000-00\"}}); texto ate 200 caracteres; pergunta de variavel que o modelo nao usa e descartada; sem pergunta o formulario mostra o nome do campo. required_proofs (28/10): documentos que a pessoa manda antes de assinar — lista com id_document (documento com foto; ela escolhe um dos aceitos, RG, CNH ou CPF — ver accepted_types em proof_requests), selfie_with_document e address_proof (comprovante, foto ou PDF); [] = nenhum; outro valor = 422. Com algum, o contrato so fecha depois de a equipe aprovar (status awaiting_approval), a menos que proof_approval seja \"none\". public_link (28/10): link do contrato para divulgar — {enabled: true, inbox_id: <caixa de WhatsApp da conta>} (regenerate: true troca o endereco; o antigo para de funcionar). So para modelo com 1 assinante principal e sem sender_signs (422 com 'public_link' no texto). A leitura devolve {enabled, inbox_id, path} — o endereco e o dominio da instalacao + path (/contrato/<codigo>); salvar sem regenerate mantem o mesmo endereco. communication (29/10): a CAIXA do modelo e as mensagens — {inbox_id (WhatsApp da conta, oficial ou QR Code; vale para TODA mensagem dos contratos do modelo: codigo, link, copia assinada, pedido de documento de novo e o link para divulgar), code_message ({{codigo}}), invite_message, copy_message e proofs_again_message ({{link}}; {{contrato}} poe o nome; {{motivo}} no pedido de documento de novo) para caixa de QR Code; code_template, invite_template, copy_template, proofs_again_template ({name, language} de modelo do WhatsApp APROVADO com UMA variavel no corpo; o do codigo de Autenticacao) para caixa oficial; null tira}; o que nao vem fica o guardado. signature_methods (29/10): como a pessoa pode assinar — [\"drawn\",\"typed\"] (padrao), [\"drawn\"] ou [\"typed\"]; vazio ou outro valor = 422. proof_requests (29/10, substitui required_proofs, que continua aceito so com as tres antigas): lista de documentos pedidos [{key, label, accepts_pdf, attach_to_contract, from_witnesses, accepted_types, description}] — key = id_document | rg | cnh | cpf | selfie_with_document | address_proof | custom_<6 a 12 letras/numeros minusculos> (o criado EXIGE label de 1 a 60; VOCE escolhe a chave e mantem igual nas gravacoes seguintes — o servidor nao cria chave); aceita tambem [\"rg\",\"cnh\"]; maximo 12; DOCUMENTO COM FOTO (30/10): id_document com accepted_types = lista dos ACEITOS entre rg, cnh e cpf (um ou mais; ex.: {\"key\":\"id_document\",\"accepted_types\":[\"rg\",\"cnh\"]} = aceita RG OU CNH, a pessoa manda UM deles e a IA confere se a foto e do tipo que ela ESCOLHEU na pagina; sem a lista = os tres; lista vazia, tipo desconhecido ou accepted_types em outro item = 422); rg, cnh e cpf SOLTOS continuam aceitos mas cada um EXIGE aquele documento (os tres soltos = a pessoa manda os tres) — para \"RG ou CNH\" use sempre id_document com accepted_types; accepts_pdf so no comprovante e nos criados; attach_to_contract = o arquivo entra como paginas no contrato assinado (testemunha recebe a via SEM os anexos); from_witnesses = testemunha tambem manda (padrao: sim nos fixos, nao nos criados); mais de 10 arquivos anexados (itens anexar x pessoas) = 422. ai_document_check (29/10, true/false): a IA da OpenAI DA CONTA confere as fotos e, desde 30/10, os PDFs de ate 5 paginas (so com a chave cadastrada; gasta credito da conta; duvida pede outro arquivo e, da 2a em diante, a pessoa pode manter; falha da IA = arquivo aceito). description (30/10, so nos documentos criados custom_*, opcional, ate 300 caracteres): explica a IA o que o documento e alem do nome (ex.: \"comprovante de inscricao no conselho de classe, com o nome da pessoa\"); quem assina NAO ve; em documento fixo = 422. SELFIE DO ROSTO (19/11): proof_requests aceita a chave fixa 'selfie' (foto so do rosto, sem PDF; selfie_with_document continua sendo a selfie SEGURANDO o documento). DOCUMENTOS QUE VAO JUNTO (19/11): companions = [{\"document_id\": 12, \"signers\": \"all\"|\"principals\"}] = outros modelos da conta que saem no MESMO contrato, na ordem (maximo 5); all = todos do contrato assinam aquele documento, principals = so os assinantes principais (a testemunha nao ve nem assina); [] tira todos; a pessoa recebe UM link e assina UMA vez, e sai um PDF assinado por documento; conta como UM contrato no limite do mes; caixa, mensagens, documentos pedidos e validade sao os DESTE modelo (o principal); 422 para modelo de outra conta ou inexistente, o proprio modelo, signers desconhecido e mais de 5. ARQUIVO ENVIADO NA LINHA (24/11, Trello 1427): na tela cada linha de companions pode ser um arquivo Word/PDF enviado ali (vira documento escondido do contrato); pelo conector NAO da para criar essa linha (exige o envio do arquivo pela tela). Na leitura ela vem com attached: true; ao regravar, mande-a com o mesmo document_id, signers e, se quiser, name e field_map. ORDEM, JEITO DO FORMULARIO E APROVACAO (27/11): field_order = lista de variaveis na ordem em que o formulario pergunta (ex.: [\"contact.cpf\", \"contact.name\"]; ausente = nome primeiro e depois a ordem do texto; variavel fora da lista vai para o fim); form_layout = \"steps\" (uma pergunta por tela, padrao) ou \"single\" (todas numa tela; vale para o link do contrato e para collection=form); proof_approval = \"manual\" (a equipe aprova os documentos pedidos, padrao) ou \"none\" (sem aprovacao: os documentos ficam guardados e o contrato sela quando todos assinam; o sistema grava proofs_approved com by: system e o gatilho de documentos aprovados dispara; gravado no contrato ao enviar, mudar o modelo depois nao muda contrato ja enviado). Outro valor nessas tres = 422."
    }
   ],
   "returns": "o modelo criado (id, name, kind, body, variables, roles_layout, progress) Se companions trouxer arquivo enviado em OUTRO contrato (ex.: ao COPIAR um contrato), essas linhas saem e a resposta traz companions_dropped: [{position, name}] — diga ao usuario quais faltaram, para ele enviar o arquivo pela tela.",
@@ -37048,7 +37200,7 @@
     "type": "object",
     "location": "body",
     "required": false,
-    "description": "Configuracao do modelo (objeto, MESCLADO no update — mande so o que muda): signers (quantos titulares assinam, 1..), witnesses (testemunhas, 0..), sender_signs (bool: quem envia tambem assina, NO PAINEL), require_id_photo (bool: exige foto do documento na assinatura), validity_days (validade em dias contada do ENVIO; padrao 7; 1..365 — vira {{document.deadline}} no texto). O LEMBRETE NAO E MAIS CAMPO DO MODELO (2026-09-14): o reminder_days e a tarefa diaria das 10h foram REMOVIDOS. Quem lembra e um fluxo do cliente, com o texto e a caixa dele — gatilho signature_delivered (dispara por PESSOA), bloco Esperar em dias e condicao signature_status (person_not_signed + pending, logic and). NUNCA sugerir reminder_days. FORMATO: signers, witnesses e validity_days sao NUMEROS inteiros puros (ex.: {\"signers\": 2, \"witnesses\": 1, \"validity_days\": 7}) — lista ou objeto nesses campos derruba a lista de modelos de contrato da conta; sender_signs e require_id_photo sao true/false. field_prompts (27/10): como o formulario (jeito collection=form) pergunta cada dado — objeto {variavel: {label, description, placeholder}} (ex.: {\"contact.cpf\": {\"label\": \"Qual e o seu CPF?\", \"description\": \"Igual ao documento\", \"placeholder\": \"000.000.000-00\"}}); texto ate 200 caracteres; pergunta de variavel que o modelo nao usa e descartada; sem pergunta o formulario mostra o nome do campo. required_proofs (28/10): documentos que a pessoa manda antes de assinar — lista com id_document (documento com foto; ela escolhe um dos aceitos, RG, CNH ou CPF — ver accepted_types em proof_requests), selfie_with_document e address_proof (comprovante, foto ou PDF); [] = nenhum; outro valor = 422. Com algum, o contrato so fecha depois de a equipe aprovar (status awaiting_approval). public_link (28/10): link do contrato para divulgar — {enabled: true, inbox_id: <caixa de WhatsApp da conta>} (regenerate: true troca o endereco; o antigo para de funcionar). So para modelo com 1 assinante principal e sem sender_signs (422 com 'public_link' no texto). A leitura devolve {enabled, inbox_id, path} — o endereco e o dominio da instalacao + path (/contrato/<codigo>); salvar sem regenerate mantem o mesmo endereco. communication (29/10): a CAIXA do modelo e as mensagens — {inbox_id (WhatsApp da conta, oficial ou QR Code; vale para TODA mensagem dos contratos do modelo: codigo, link, copia assinada, pedido de documento de novo e o link para divulgar), code_message ({{codigo}}), invite_message, copy_message e proofs_again_message ({{link}}; {{contrato}} poe o nome; {{motivo}} no pedido de documento de novo) para caixa de QR Code; code_template, invite_template, copy_template, proofs_again_template ({name, language} de modelo do WhatsApp APROVADO com UMA variavel no corpo; o do codigo de Autenticacao) para caixa oficial; null tira}; o que nao vem fica o guardado. signature_methods (29/10): como a pessoa pode assinar — [\"drawn\",\"typed\"] (padrao), [\"drawn\"] ou [\"typed\"]; vazio ou outro valor = 422. proof_requests (29/10, substitui required_proofs, que continua aceito so com as tres antigas): lista de documentos pedidos [{key, label, accepts_pdf, attach_to_contract, from_witnesses, accepted_types, description}] — key = id_document | rg | cnh | cpf | selfie_with_document | address_proof | custom_<6 a 12 letras/numeros minusculos> (o criado EXIGE label de 1 a 60; VOCE escolhe a chave e mantem igual nas gravacoes seguintes — o servidor nao cria chave); aceita tambem [\"rg\",\"cnh\"]; maximo 12; DOCUMENTO COM FOTO (30/10): id_document com accepted_types = lista dos ACEITOS entre rg, cnh e cpf (um ou mais; ex.: {\"key\":\"id_document\",\"accepted_types\":[\"rg\",\"cnh\"]} = aceita RG OU CNH, a pessoa manda UM deles e a IA confere se a foto e do tipo que ela ESCOLHEU na pagina; sem a lista = os tres; lista vazia, tipo desconhecido ou accepted_types em outro item = 422); rg, cnh e cpf SOLTOS continuam aceitos mas cada um EXIGE aquele documento (os tres soltos = a pessoa manda os tres) — para \"RG ou CNH\" use sempre id_document com accepted_types; accepts_pdf so no comprovante e nos criados; attach_to_contract = o arquivo entra como paginas no contrato assinado (testemunha recebe a via SEM os anexos); from_witnesses = testemunha tambem manda (padrao: sim nos fixos, nao nos criados); mais de 10 arquivos anexados (itens anexar x pessoas) = 422. ai_document_check (29/10, true/false): a IA da OpenAI DA CONTA confere as fotos e, desde 30/10, os PDFs de ate 5 paginas (so com a chave cadastrada; gasta credito da conta; duvida pede outro arquivo e, da 2a em diante, a pessoa pode manter; falha da IA = arquivo aceito). description (30/10, so nos documentos criados custom_*, opcional, ate 300 caracteres): explica a IA o que o documento e alem do nome (ex.: \"comprovante de inscricao no conselho de classe, com o nome da pessoa\"); quem assina NAO ve; em documento fixo = 422. SELFIE DO ROSTO (19/11): proof_requests aceita a chave fixa 'selfie' (foto so do rosto, sem PDF; selfie_with_document continua sendo a selfie SEGURANDO o documento). DOCUMENTOS QUE VAO JUNTO (19/11): companions = [{\"document_id\": 12, \"signers\": \"all\"|\"principals\"}] = outros modelos da conta que saem no MESMO contrato, na ordem (maximo 5); all = todos do contrato assinam aquele documento, principals = so os assinantes principais (a testemunha nao ve nem assina); [] tira todos; a pessoa recebe UM link e assina UMA vez, e sai um PDF assinado por documento; conta como UM contrato no limite do mes; caixa, mensagens, documentos pedidos e validade sao os DESTE modelo (o principal); 422 para modelo de outra conta ou inexistente, o proprio modelo, signers desconhecido e mais de 5. ARQUIVO ENVIADO NA LINHA (24/11, Trello 1427): na tela cada linha de companions pode ser um arquivo Word/PDF enviado ali (vira documento escondido do contrato); pelo conector NAO da para criar essa linha (exige o envio do arquivo pela tela). Na leitura ela vem com attached: true; ao regravar, mande-a com o mesmo document_id, signers e, se quiser, name e field_map."
+    "description": "Configuracao do modelo (objeto, MESCLADO no update — mande so o que muda): signers (quantos titulares assinam, 1..), witnesses (testemunhas, 0..), sender_signs (bool: quem envia tambem assina, NO PAINEL), require_id_photo (bool: exige foto do documento na assinatura), validity_days (validade em dias contada do ENVIO; padrao 7; 1..365 — vira {{document.deadline}} no texto). O LEMBRETE NAO E MAIS CAMPO DO MODELO (2026-09-14): o reminder_days e a tarefa diaria das 10h foram REMOVIDOS. Quem lembra e um fluxo do cliente, com o texto e a caixa dele — gatilho signature_delivered (dispara por PESSOA), bloco Esperar em dias e condicao signature_status (person_not_signed + pending, logic and). NUNCA sugerir reminder_days. FORMATO: signers, witnesses e validity_days sao NUMEROS inteiros puros (ex.: {\"signers\": 2, \"witnesses\": 1, \"validity_days\": 7}) — lista ou objeto nesses campos derruba a lista de modelos de contrato da conta; sender_signs e require_id_photo sao true/false. field_prompts (27/10): como o formulario (jeito collection=form) pergunta cada dado — objeto {variavel: {label, description, placeholder}} (ex.: {\"contact.cpf\": {\"label\": \"Qual e o seu CPF?\", \"description\": \"Igual ao documento\", \"placeholder\": \"000.000.000-00\"}}); texto ate 200 caracteres; pergunta de variavel que o modelo nao usa e descartada; sem pergunta o formulario mostra o nome do campo. required_proofs (28/10): documentos que a pessoa manda antes de assinar — lista com id_document (documento com foto; ela escolhe um dos aceitos, RG, CNH ou CPF — ver accepted_types em proof_requests), selfie_with_document e address_proof (comprovante, foto ou PDF); [] = nenhum; outro valor = 422. Com algum, o contrato so fecha depois de a equipe aprovar (status awaiting_approval), a menos que proof_approval seja \"none\". public_link (28/10): link do contrato para divulgar — {enabled: true, inbox_id: <caixa de WhatsApp da conta>} (regenerate: true troca o endereco; o antigo para de funcionar). So para modelo com 1 assinante principal e sem sender_signs (422 com 'public_link' no texto). A leitura devolve {enabled, inbox_id, path} — o endereco e o dominio da instalacao + path (/contrato/<codigo>); salvar sem regenerate mantem o mesmo endereco. communication (29/10): a CAIXA do modelo e as mensagens — {inbox_id (WhatsApp da conta, oficial ou QR Code; vale para TODA mensagem dos contratos do modelo: codigo, link, copia assinada, pedido de documento de novo e o link para divulgar), code_message ({{codigo}}), invite_message, copy_message e proofs_again_message ({{link}}; {{contrato}} poe o nome; {{motivo}} no pedido de documento de novo) para caixa de QR Code; code_template, invite_template, copy_template, proofs_again_template ({name, language} de modelo do WhatsApp APROVADO com UMA variavel no corpo; o do codigo de Autenticacao) para caixa oficial; null tira}; o que nao vem fica o guardado. signature_methods (29/10): como a pessoa pode assinar — [\"drawn\",\"typed\"] (padrao), [\"drawn\"] ou [\"typed\"]; vazio ou outro valor = 422. proof_requests (29/10, substitui required_proofs, que continua aceito so com as tres antigas): lista de documentos pedidos [{key, label, accepts_pdf, attach_to_contract, from_witnesses, accepted_types, description}] — key = id_document | rg | cnh | cpf | selfie_with_document | address_proof | custom_<6 a 12 letras/numeros minusculos> (o criado EXIGE label de 1 a 60; VOCE escolhe a chave e mantem igual nas gravacoes seguintes — o servidor nao cria chave); aceita tambem [\"rg\",\"cnh\"]; maximo 12; DOCUMENTO COM FOTO (30/10): id_document com accepted_types = lista dos ACEITOS entre rg, cnh e cpf (um ou mais; ex.: {\"key\":\"id_document\",\"accepted_types\":[\"rg\",\"cnh\"]} = aceita RG OU CNH, a pessoa manda UM deles e a IA confere se a foto e do tipo que ela ESCOLHEU na pagina; sem a lista = os tres; lista vazia, tipo desconhecido ou accepted_types em outro item = 422); rg, cnh e cpf SOLTOS continuam aceitos mas cada um EXIGE aquele documento (os tres soltos = a pessoa manda os tres) — para \"RG ou CNH\" use sempre id_document com accepted_types; accepts_pdf so no comprovante e nos criados; attach_to_contract = o arquivo entra como paginas no contrato assinado (testemunha recebe a via SEM os anexos); from_witnesses = testemunha tambem manda (padrao: sim nos fixos, nao nos criados); mais de 10 arquivos anexados (itens anexar x pessoas) = 422. ai_document_check (29/10, true/false): a IA da OpenAI DA CONTA confere as fotos e, desde 30/10, os PDFs de ate 5 paginas (so com a chave cadastrada; gasta credito da conta; duvida pede outro arquivo e, da 2a em diante, a pessoa pode manter; falha da IA = arquivo aceito). description (30/10, so nos documentos criados custom_*, opcional, ate 300 caracteres): explica a IA o que o documento e alem do nome (ex.: \"comprovante de inscricao no conselho de classe, com o nome da pessoa\"); quem assina NAO ve; em documento fixo = 422. SELFIE DO ROSTO (19/11): proof_requests aceita a chave fixa 'selfie' (foto so do rosto, sem PDF; selfie_with_document continua sendo a selfie SEGURANDO o documento). DOCUMENTOS QUE VAO JUNTO (19/11): companions = [{\"document_id\": 12, \"signers\": \"all\"|\"principals\"}] = outros modelos da conta que saem no MESMO contrato, na ordem (maximo 5); all = todos do contrato assinam aquele documento, principals = so os assinantes principais (a testemunha nao ve nem assina); [] tira todos; a pessoa recebe UM link e assina UMA vez, e sai um PDF assinado por documento; conta como UM contrato no limite do mes; caixa, mensagens, documentos pedidos e validade sao os DESTE modelo (o principal); 422 para modelo de outra conta ou inexistente, o proprio modelo, signers desconhecido e mais de 5. ARQUIVO ENVIADO NA LINHA (24/11, Trello 1427): na tela cada linha de companions pode ser um arquivo Word/PDF enviado ali (vira documento escondido do contrato); pelo conector NAO da para criar essa linha (exige o envio do arquivo pela tela). Na leitura ela vem com attached: true; ao regravar, mande-a com o mesmo document_id, signers e, se quiser, name e field_map. ORDEM, JEITO DO FORMULARIO E APROVACAO (27/11): field_order = lista de variaveis na ordem em que o formulario pergunta (ex.: [\"contact.cpf\", \"contact.name\"]; ausente = nome primeiro e depois a ordem do texto; variavel fora da lista vai para o fim); form_layout = \"steps\" (uma pergunta por tela, padrao) ou \"single\" (todas numa tela; vale para o link do contrato e para collection=form); proof_approval = \"manual\" (a equipe aprova os documentos pedidos, padrao) ou \"none\" (sem aprovacao: os documentos ficam guardados e o contrato sela quando todos assinam; o sistema grava proofs_approved com by: system e o gatilho de documentos aprovados dispara; gravado no contrato ao enviar, mudar o modelo depois nao muda contrato ja enviado). Outro valor nessas tres = 422."
    },
    {
     "name": "expected_updated_at",
@@ -37229,7 +37381,7 @@
     "description": "ID do contrato"
    }
   ],
-  "returns": "contrato (com delivery: {failed[{participant_id, reason}], delivered_participant_ids[], copies[{participant_id, status: sent|failed, reason}]}, copies = a via assinada de cada pessoa) + events: [{kind, occurred_at, ip, device, location, participant_id, panel, signature_method, typed_name, method}] + required_proofs[] + original_sha256/sealed_sha256 + documents_count e, no contrato com varios documentos, documents: [{position, title, signers (all|principals), signature_document_id, original_sha256, sealed_sha256, has_original_document, has_signed_document}] (um PDF assinado por documento; posicao 1 = o principal)",
+  "returns": "contrato (com delivery: {failed[{participant_id, reason}], delivered_participant_ids[], copies[{participant_id, status: sent|failed, reason}]}, copies = a via assinada de cada pessoa) + events: [{kind, occurred_at, ip, device, location, participant_id, panel, signature_method, typed_name, method, document_title}] (27/11: kind document_opened = a pessoa abriu um documento para ler, com document_title) + required_proofs[] + original_sha256/sealed_sha256 + documents_count e, no contrato com varios documentos, documents: [{position, title, signers (all|principals), signature_document_id, original_sha256, sealed_sha256, has_original_document, has_signed_document}] (um PDF assinado por documento; posicao 1 = o principal)",
   "common_use_cases": [
    "Conferir quando e de onde a pessoa abriu e assinou",
    "Ver por que um contrato nao foi entregue (delivery.failed) ou foi recusado"
@@ -37296,7 +37448,7 @@
     "type": "string",
     "location": "body",
     "required": false,
-    "description": "Texto proprio que vai junto do link (ate 1.000 caracteres; acima = 422 mensagem_longa)"
+    "description": "Texto proprio que vai junto do link (ate 1.000 caracteres; acima = 422 mensagem_longa) (27/11) A tela nao tem mais esse campo: o normal e a mensagem do MODELO (roles_layout.communication.invite_message na caixa de QR Code, invite_template na oficial). Use message so se o usuario pedir um texto proprio neste envio."
    },
    {
     "name": "contact_data",
@@ -38677,6 +38829,89 @@
   "related_tools": [
    "lionchat_inboxes_deactivate",
    "lionchat_inboxes_detached_groups_list"
+  ]
+ },
+ {
+  "id": "lionchat_data_exports_show",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/data_exports/{export_id}",
+  "title": "Situação de uma Exportação em Segundo Plano",
+  "description": "Situação de UMA exportação em arquivo gerada em segundo plano (cards do Kanban, conversas com SLA estourado, respostas de CSAT, contatos, conversas). Use o id que veio no 202 de lionchat_kanban_items_export, lionchat_sla_download ou lionchat_csat_download, ou o de lionchat_data_exports_create. Campos: id, kind, status (queued | running | completed | failed), phase, rows_done, rows_total, file_available, expires_at, error. Consulte a cada ~30 s; não crie outra exportação enquanto esta estiver queued ou running. failed traz o motivo em error. Só quem pediu consulta; o administrador consulta qualquer uma.",
+  "category": "Exportacoes",
+  "params": [
+   {
+    "name": "export_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da exportação"
+   }
+  ],
+  "returns": "{id, kind, status, phase, rows_done, rows_total, file_available, expires_at, error}",
+  "common_use_cases": [
+   "Acompanhar a exportação de um funil grande",
+   "Saber se o arquivo já pode ser baixado"
+  ],
+  "related_tools": [
+   "lionchat_data_exports_download",
+   "lionchat_kanban_items_export"
+  ]
+ },
+ {
+  "id": "lionchat_data_exports_download",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/data_exports/{export_id}/download",
+  "title": "Baixar Exportação em Segundo Plano",
+  "description": "Devolve {url} para baixar o CSV de UMA exportação pronta (status completed e file_available true). O endereço vale 5 MINUTOS: usar na hora, nunca guardar nem repassar como link permanente (o arquivo leva nome, telefone e e-mail). O arquivo fica guardado 7 dias; vencido ou ainda não pronto responde 410. Só quem pediu baixa; o administrador baixa qualquer uma.",
+  "category": "Exportacoes",
+  "params": [
+   {
+    "name": "export_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da exportação"
+   }
+  ],
+  "returns": "{ url } (válido por 5 minutos) ou 410",
+  "common_use_cases": [
+   "Baixar o CSV de um funil grande depois que ficou pronto"
+  ],
+  "related_tools": [
+   "lionchat_data_exports_show"
+  ]
+ },
+ {
+  "id": "lionchat_data_exports_create",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/data_exports",
+  "title": "Pedir Exportação do Kanban em Segundo Plano",
+  "description": "Pede o arquivo dos cards de um funil direto em segundo plano, de qualquer tamanho (é o que a tela faz). Responde 202 com a exportação; acompanhe com lionchat_data_exports_show e baixe com lionchat_data_exports_download. kind aceito: kanban_items. filters leva os MESMOS filtros de lionchat_kanban_items_export (funnel_id obrigatório, statuses, priorities, agent_id, value_min, value_max e os filtros de data). O mesmo pedido repetido em até 10 minutos devolve a mesma exportação. Relatórios de SLA e CSAT não entram aqui: use lionchat_sla_download e lionchat_csat_download. Requer permissão de exportar o Kanban.",
+  "category": "Exportacoes",
+  "params": [
+   {
+    "name": "kind",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "kanban_items"
+   },
+   {
+    "name": "filters",
+    "type": "object",
+    "location": "body",
+    "required": true,
+    "description": "Filtros da exportação; para kanban_items: funnel_id (obrigatório) e os mesmos de lionchat_kanban_items_export"
+   }
+  ],
+  "returns": "202 + {id, kind, status: queued, rows_done, rows_total}",
+  "common_use_cases": [
+   "Exportar um funil com dezenas de milhares de cards sem esperar a resposta"
+  ],
+  "related_tools": [
+   "lionchat_data_exports_show",
+   "lionchat_data_exports_download",
+   "lionchat_kanban_items_export"
   ]
  }
 ]

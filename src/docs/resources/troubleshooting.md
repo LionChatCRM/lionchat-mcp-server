@@ -112,7 +112,7 @@ Erro do servidor LionChat.
 
 > Nota: o Rails do projeto roda com `wrap_parameters: [:json]` global, então body raiz é auto-wrapped no nome do recurso. Falta de wrapper **não** gera 500 silencioso na maioria dos endpoints — descarte essa hipótese e foque em tipos/estrutura. Detalhes em `api-conventions.md → Wrapper de body`.
 
-### "param is missing or the value is empty: <recurso>"
+### "param is missing or the value is empty: <recurso>" (ou "... is empty or invalid: <recurso>")
 Status: 400 (raro)
 
 Aparece em endpoints que rodam `params.require(:algo)` com nome não-padrão (fora da convenção REST que o auto-wrap deduz). Solução: enviar wrapper explícito `{"<recurso>": {...}}`.
