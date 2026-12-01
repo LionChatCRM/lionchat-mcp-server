@@ -502,7 +502,7 @@ function registerListCategoriesTool(
 // Helps LLMs build correct flow_data without hitting trial-and-error on
 // node types, action keys, source handles, etc.
 function registerFlowsSchemaReferenceTool(server: McpServer): void {
-  const reference = `LIONCHAT FLOW BUILDER — SCHEMA REFERENCE (atualizado 2026-11-30)
+  const reference = `LIONCHAT FLOW BUILDER — SCHEMA REFERENCE (atualizado 2026-12-01)
 
 flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
 
@@ -704,7 +704,8 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
     fechamento, com participante nulo, roda na conversa do CONTRATO; e de novo A CADA reenvio de
     documento, na conversa de quem reenviou) / a equipe aprovou os documentos de uma pessoa / a equipe
     reprovou (por pessoa, na conversa dela; a mensagem de "mande de novo" ja sai sozinha pela secao
-    Comunicacao do modelo — se o flow tambem escrever, a pessoa recebe as duas). Por pessoa sem conversa
+    Comunicacao do modelo — se o flow tambem escrever, a pessoa recebe as duas; a menos que o modelo
+    tenha communication.proofs_again_enabled=false, ver MENSAGENS DESLIGADAS abaixo). Por pessoa sem conversa
     (so e-mail) NAO dispara. Item: {key:'signature_proofs_rejected', config:{document_ids:[]}}
     — document_ids = ids de MODELO de contrato (STRINGS; vazio = qualquer modelo). A sessao nasce na
     conversa da PESSOA do acontecimento (a testemunha tem a dela); contrato so por e-mail (sem conversa)
@@ -716,7 +717,11 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
     contrato.conversa_id, contrato.documentos_situacao (sem_documentos|pendentes|esperando_aprovacao|
     aprovados|reprovados), contrato.pessoas_com_documento_reprovado, contrato.link (NOVO 2026-11-03:
     endereco de assinatura de quem esta na conversa em que o fluxo roda — na conversa da testemunha, o dela; na conversa
-    do contrato, o do titular. Pra quem causou o evento, contrato.assinante.link); quem agiu: contrato.assinante.nome / .papel (Assinante|Testemunha|Remetente) /
+    do contrato, o do titular. Pra quem causou o evento, contrato.assinante.link), contrato.arquivo_assinado (NOVO
+    2026-12-01: endereco do PDF assinado — o arquivo unico com todos os documentos quando o contrato tem varios; vazio
+    ate todos assinarem; segue quem esta na conversa do fluxo. Para MANDAR o PDF: gatilho signature_all_signed + bloco
+    de mensagem com item { type:"url_media", url:"{{contrato.arquivo_assinado}}" }; em caixa oficial fora das 24h a
+    midia nao sai — mande o endereco dentro de um template aprovado); quem agiu: contrato.assinante.nome / .papel (Assinante|Testemunha|Remetente) /
     .papel_chave (signer|witness|sender) / .email / .telefone / .cpf / .status / .assinou_em /
     .abriu_em / .link (endereco de assinatura; vazio pra quem assina no painel) / .ip / .dispositivo /
     .localizacao / .foto_documento (sim|nao) / .pelo_painel (sim|nao) / .documentos_pedidos /
@@ -724,6 +729,13 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
     esperando_aprovacao|aprovados|reprovados) / .motivo_da_reprovacao / .documento_reenviado /
     .aviso_da_ia (sim|nao); valores FIXOS de proposito (para comparar no bloco Condicao). Lista: contrato.participantes
     (array de {nome, papel, status, assinou_em}). trigger.type = a chave do gatilho.
+    MENSAGENS DESLIGADAS NO MODELO (NOVO 2026-12-01 — roles_layout.communication do modelo de contrato, ver
+    lionchat_signature_documents_update): invite_enabled=false => o sistema NAO manda o link ao titular pelo WhatsApp
+    e ESTE flow manda (gatilho signature_sent + {{contrato.link}}); nesse caso signature_delivered NAO dispara para o
+    titular (testemunhas e quem recebe por e-mail continuam recebendo do sistema). copy_enabled=false => o sistema NAO
+    manda a copia assinada a ninguem e o flow manda (signature_all_signed + {{contrato.arquivo_assinado}}).
+    proofs_again_enabled=false => o sistema NAO avisa pelo WhatsApp quem teve documento reprovado e o flow avisa
+    (signature_proofs_rejected). Com a mensagem LIGADA (padrao), flow que tambem manda = a pessoa recebe as duas.
     CONFLITO (flow_trigger_conflict): e por CONTA, nao por caixa — dois flows ATIVOS com o mesmo
     booking_* colidem quando os tipos se cruzam E os agentes se cruzam (lista vazia = todos, entao dois
     flows "vazio + vazio" colidem). Resolva com filtros disjuntos ou um flow so com condition.
@@ -1059,7 +1071,9 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
         variavel pro cliente mandar no proprio bloco de mensagem ou modelo do WhatsApp. Depois do bloco
         ficam {{contrato.*}} (as mesmas dos gatilhos signature_*), com {{contrato.link}} fixo no endereco
         de assinatura do titular, e a condicao signature_status passa a falar DESTE contrato. Bloco salvo
-        sem as chaves novas manda o link como sempre. A mesma acao existe em macro e automacao
+        sem as chaves novas manda o link como sempre. (01/12) Se o MODELO tem
+        communication.invite_enabled=false, o bloco cria o contrato e NAO manda o link ao titular (o passo
+        avisa isso no historico): mande {{contrato.link}} no bloco seguinte. A mesma acao existe em macro e automacao
         (send_signature_document, action_params [document_id]). Exige document_signing.
     Contato: add_label({labels:[...]}), remove_label({labels:[...]}),  // etiqueta NO CONTATO
       update_attribute({attr_source:'contact'|'conversation'|'card', attr_key, attr_value})

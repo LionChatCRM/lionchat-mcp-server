@@ -51,6 +51,15 @@ pelo mesmo canal do link: anexada numa mensagem na conversa dela (WhatsApp) ou n
 pedindo que peça a via a quem enviou). Quem assinou no painel não recebe. Não há ferramenta para mandar de novo: oriente
 baixar na tela do documento. O código de 6 dígitos de quem assina por e-mail chega no próprio e-mail.
 
+**Arquivo único (01/12):** contrato com vários documentos entrega UM PDF com todos, na ordem, cada um com a sua folha de
+assinaturas (uma mensagem, um anexo). A página da via tem "Baixar todos em um arquivo" e os documentos um a um. Contrato
+selado antes de 01/12 segue com um arquivo por documento. Com `copy_enabled: false` no modelo (ver "Caixa do modelo e as
+mensagens"), o sistema NÃO manda a via a ninguém: quem manda é o fluxo do cliente.
+
+**Onde a assinatura aparece no PDF (01/12):** no lugar marcado, o desenho com o nome, o papel e a data à DIREITA dele
+(nada embaixo). Documento de PDF ou Word SEM lugar marcado ganha a assinatura sozinha no rodapé da última página, na
+ordem das pessoas (pode ficar em cima de texto; para escolher o lugar, marcar em "Posicionar assinaturas", só pela tela).
+
 ## Os dois jeitos de mandar (27/10)
 - **Contrato pronto** (padrão, `collection: 'ready'`): o contrato sai agora com a ficha. Se faltar dado, mande junto
   `contact_data: { 'contact.marital_status': 'casado' }` — vai para a ficha e para o contrato (erro de um campo volta
@@ -153,7 +162,8 @@ mão" ou "Assinatura digitada: <nome>"; contratos assinados antes de 28/10 não 
 - **Como fica para quem assina**: UM link, UM código, os documentos pedidos UMA vez e UMA assinatura. Desde 27/11 os
   documentos aparecem em caixas na mesma página (abrir para ler e baixar); abrir NÃO é mais obrigatório para assinar —
   cada abertura fica registrada no evento `document_opened`. Sai um PDF assinado POR documento,
-  cada um com a própria folha de assinaturas, o próprio código de conferência e só as fotos de quem o assina.
+  cada um com a própria folha de assinaturas, o próprio código de conferência e só as fotos de quem o assina — e, desde
+  01/12, também UM arquivo único com todos, que é a cópia que a pessoa recebe (ver "A via assinada").
 - **O que vale é o modelo PRINCIPAL** (aquele que tem a lista): caixa, mensagens, documentos pedidos, validade, jeitos
   de assinar e quantidade de pessoas. Dos outros entram só o texto e os lugares de assinatura. As variáveis de todos são
   pedidas juntas (`signature_documents_fill_fields` do principal já traz as dos que vão junto).
@@ -198,13 +208,37 @@ caixa oficial, o código fora da janela de 24 h só chega com o `code_template` 
 - Caixa de QR Code: os quatro textos (em branco = o texto de sempre). `code_message` precisa ter `{{codigo}}`;
   `invite_message`, `copy_message` e `proofs_again_message` (pedido de documento de novo), `{{link}}`; `{{contrato}}`
   põe o nome e, no pedido de documento de novo, `{{motivo}}` põe o motivo da equipe. Sem a variável = 422.
-- Caixa oficial: os quatro modelos (`code_template`, `invite_template`, `copy_template`, `proofs_again_template`), cada um `{name, language}` de um modelo do WhatsApp APROVADO com UMA variável no corpo e
-  sem foto/arquivo/variável no cabeçalho; o do código é de Autenticação. `null` tira. Para criar o modelo na Meta use
+  Além dessas, o texto aceita as variáveis de qualquer mensagem enviada sem remetente (01/12): `{{contact.name}}`,
+  `{{contact.first_name}}`, CPF, endereço, `{{contact.custom_attribute.<chave>}}`, `{{conversation.custom_attribute.<chave>}}`,
+  `{{inbox.name}}`, `{{account.name}}`. `{{agent.*}}` sai vazio (a mensagem do contrato não tem remetente).
+- Caixa oficial: os quatro modelos (`code_template`, `invite_template`, `copy_template`, `proofs_again_template`), cada um `{name, language}` de um modelo do WhatsApp APROVADO em que UMA variável do corpo fica para o sistema (código ou link) e
+  sem foto/arquivo/variável no cabeçalho; o do código é de Autenticação. `null` tira.
+  **Outras variáveis no modelo (01/12):** o corpo pode ter mais variáveis (nome do contato, CPF, atributo...), desde que
+  cada uma tenha apontamento no `variable_mapping` do modelo (`{"1": {"source": "contact", "field": "name"}}`); a do
+  sistema é a ÚNICA sem apontamento. Corpo com uma variável só: ela é sempre a do sistema. Duas sem apontamento = o
+  modelo não serve e sai o texto de sempre. O modelo do código (Autenticação) não aceita texto próprio nem variável: é
+  regra da Meta. Para criar o modelo na Meta use
   `lionchat_inboxes_whatsapp_templates_create` (o do código: categoria `AUTHENTICATION`, corpo com
   `add_security_recommendation: true`, rodapé `code_expiration_minutes: 10`, botão `OTP`/`COPY_CODE`) — confirme com o
   usuário antes: cada código enviado por ele é cobrado pela Meta.
 - Mande só o que muda: o que não vem fica o guardado.
 - O código de 6 dígitos aparece no painel (decisão do dono, 29/10); no webhook de saída ele vai escondido.
+- **Liga/desliga de três mensagens (01/12)**, no mesmo `communication`, booleanos (padrão `true`; valor que não seja
+  `true`/`false` = 422): `invite_enabled` (link), `copy_enabled` (cópia assinada), `proofs_again_enabled` (pedido de
+  documento de novo). O código NÃO tem. Desligar passa a mensagem para o FLUXO do cliente — antes de desligar, confirme
+  que o fluxo existe, senão a pessoa fica sem a mensagem:
+  - `invite_enabled: false`: o sistema não manda o link ao TITULAR pelo WhatsApp quando o contrato tem conversa
+    (testemunhas, e-mail e contrato sem conversa continuam recebendo do sistema). O fluxo manda com o gatilho
+    `signature_sent` e `{{contrato.link}}`. Para o titular, `signature_delivered` deixa de disparar.
+  - `copy_enabled: false`: o sistema não manda a cópia a NINGUÉM (WhatsApp e e-mail). O fluxo manda com o gatilho
+    `signature_all_signed` e `{{contrato.arquivo_assinado}}`.
+  - `proofs_again_enabled: false`: o sistema não avisa pelo WhatsApp quem teve documento reprovado; o fluxo avisa com
+    `signature_proofs_rejected`. Por e-mail o sistema continua avisando.
+  - `lionchat_signature_envelopes_resend` (o Reenviar) envia sempre, ligada ou desligada.
+- **Modelo do WhatsApp com revisão (01/12):** pela tela, cada mensagem tem "Ver prévia", "Criar modelo" e "Editar" (o
+  modelo só vai para a Meta depois de a pessoa conferir). Pelo conector, ao EDITAR um modelo existente com
+  `lionchat_inboxes_whatsapp_templates_update`, mande TODOS os componentes (cabeçalho e botões inclusive): a Meta troca o
+  modelo inteiro pelo que recebe.
 
 ## Como a pessoa pode assinar (29/10)
 - `roles_layout.signature_methods`: `["drawn","typed"]` (os dois, o padrão quando não vem), `["drawn"]` (só desenhar) ou
@@ -240,8 +274,10 @@ caixa oficial, o código fora da janela de 24 h só chega com o `code_template` 
 
 ## Regras que valem sempre
 - **Quem pode**: administrador ou cargo personalizado com "Gerenciar Assinaturas" (`signature_manage`) — vale para
-  criar/editar modelo, prévia, enviar, reenviar, baixar e "eu também assino" (403 sem a chave). A LISTA de modelos e a
-  leitura de um modelo continuam abertas a qualquer membro. Cancelar contrato e apagar modelo: só administrador.
+  criar/editar/apagar modelo, prévia, enviar, reenviar, baixar, "eu também assino", aprovar/reprovar documentos e
+  cancelar contrato (403 sem a chave). A LISTA de modelos e a leitura de um modelo continuam abertas a qualquer membro.
+  Desde 01/12 cancelar contrato e apagar modelo deixaram de ser só do administrador: a caixinha dá o mesmo alcance dele
+  nos contratos. Criar/editar modelo do WhatsApp da caixa segue só administrador.
 - **Trava sagrada**: campo do modelo sem valor na ficha bloqueia o envio. Preencher a ficha primeiro.
 - **Validade** (`roles_layout.validity_days`, padrão 7) conta do ENVIO; `{{document.deadline}}` imprime a data no
   texto; passou = `expired` (cron de hora em hora). **Lembrete NÃO é mais função do sistema** (14/09): o campo
@@ -274,6 +310,9 @@ caixa oficial, o código fora da janela de 24 h só chega com o `code_template` 
   `signature_*` (12 acontecimentos, 29/10) trazem `{{contrato.*}}` — ver `lionchat_flows_schema_reference`. Neles,
   `{{contrato.link}}` (03/11) é o link de quem está na conversa em que o fluxo roda: na conversa da testemunha, o dela; na do
   contrato, o do titular. Para o de quem causou o evento, `{{contrato.assinante.link}}`.
+  `{{contrato.arquivo_assinado}}` (01/12) é o endereço do PDF assinado (o arquivo único, quando há vários documentos;
+  vazio antes de todos assinarem): no gatilho `signature_all_signed`, um item "Mídia por URL" do bloco de mensagem com
+  essa variável manda o PDF. Em caixa oficial fora das 24 horas só vai o link, dentro de um modelo aprovado.
 
 ## Onde o cliente vê
 Menu **Assinaturas** (modelos e contratos, filtros, "Falta você assinar"), aba **Contratos** na ficha do contato,
