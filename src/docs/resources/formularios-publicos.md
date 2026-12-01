@@ -182,7 +182,7 @@ whitelist do `metadata` segue sem ela) — a decisão é do servidor.
 
 | `type` | Chaves de `data` permitidas | Saídas (`sourceHandle`) | Aparece pro lead? |
 |---|---|---|---|
-| `start` | `title, description, button_label, image, video_url` | `success` | sim |
+| `start` | `title, description, button_label, image, video_url, show_intro` | `success` | sim (some com `show_intro: false`) |
 | `question` | `label, description, field_type, placeholder, required, map_to, scale, image, video_url, accept, invalid_message` | `success` | sim |
 | `choice` | `label, description, options, multiple, map_to` | `option_<id da opção>` (escolha única) / `success` (múltipla) | sim |
 | `message` | `title, description, button_label, image, video_url` | `success` | sim |
@@ -203,6 +203,13 @@ depois some. A lista é fonte única (`LeadForm::NODE_DATA_KEYS` no servidor, es
 `nodeSchema.js` no editor, com spec de contrato comparando as duas).
 
 ### Detalhes por chave
+
+**`show_intro`** (do `start`, booleano; ausente = `true`): `false` tira a tela de apresentação — quem abre o
+formulário cai direto na primeira pergunta, por QUALQUER link (direto, WhatsApp, Instagram, incorporado). Os outros
+campos do Início continuam guardados e voltam se a chave voltar a `true`. Mande booleano de verdade; o texto
+`"false"` também é aceito como desligado. Como todo ajuste do desenho, só vale depois de publicar
+(`lionchat_lead_forms_publish`). Não confundir com o `?embed=1&start=skip` do código de incorporar, que pula a
+apresentação só naquele site.
 
 **`field_type`** (do `question`): `short_text`, `long_text`, `email`, `phone`, `date`, `time`,
 `datetime`, `number`, `rating` (usa `scale`), `url`, `file_upload` (usa `accept`), e os documentos
