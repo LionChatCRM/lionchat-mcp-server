@@ -117,7 +117,34 @@ Recebeu 422 de formato? **Não repita a mesma chamada**: leia a mensagem, corrij
 O servidor responde **401** (não 403) quando o usuário do token não tem a permissão. Não retente; explique ao usuário.
 
 - **Fluxos** (`flows_create/update/destroy/toggle`, duplicar, fixar teste, testar nó): só **administrador** ou cargo com
-  **Gerenciar FlowBuilder**. `flows_list` e `flows_show` seguem abertos. "Gerenciar Regras de Automação" **não** libera fluxo.
+  **Gerenciar FlowBuilder**. Desde 01/12/2026 o **desenho** do fluxo (`flows_show`) e o histórico (`flow_versions_list/show`)
+  também são só de quem gerencia fluxo; `flows_list` (sem o desenho) segue aberto. "Gerenciar Regras de Automação" **não** libera fluxo.
+- **Regra geral (01/12/2026): pela API a pessoa só faz o que o cargo dela permite no painel.** Toda ferramenta que recebe o
+  número de OUTRO registro confere se quem pede alcança esse registro:
+  - **Encaminhar** (`conversations_messages_forward`): vai só para as conversas que a pessoa abre. Resposta
+    `{ forwarded, skipped }`; nenhuma permitida = 422.
+  - **Reordenar cards** (`kanban_items_reorder`): move só os cards que a pessoa pode editar (até 500 por pedido). Resposta
+    `{ reordered, skipped }`; nenhum permitido = 422. Etapa que não é do funil do card é pulada.
+  - **Trocar responsável dos cards do funil** (`funnels reassign_agent`): administrador ou **Gerenciar funis**. Resposta
+    `{ reassigned, skipped }`.
+  - **Ligar conversa a card** (criar card com `item_details.conversation_id`, `link_conversation`): só conversa que a pessoa
+    abre; senão 422 `conversation_not_reachable` (mesma resposta para conversa que não existe).
+  - **Resposta pronta em blocos** (`send_blocks`): só em conversa que a pessoa abre (401).
+  - **Mensagem agendada** (edição pela conversa): não troca de conversa (422) e ignora `inbox_id`; para outra conversa, crie
+    uma nova agendada nela.
+  - **Criar conversa** (`conversations_create`): se o contato já tem conversa em andamento que o cargo não abre, 422
+    `conversation_out_of_reach` com a frase de quem está atendendo; nada é enviado. Não tente de novo: avise o usuário.
+  - **Caixa, funil e conversa de destino sempre conferidos:** ação em lote (`inbox_id`), campanha (`inbox_id`), tipo de
+    agendamento (`confirmation_inbox_id`), contato criado já com `inbox_id`, contrato (`conversation_id`/`inbox_id`),
+    importação e conciliação de vendas do Kanban (`funnel_id`/`inbox_id`) e mover card de funil (`funnel_id`) só aceitam
+    caixa de que a pessoa participa, funil que ela enxerga e conversa que ela abre. Fora disso: 404 ou 422, com a mesma
+    resposta de "não existe".
+  - **Ligações:** `whatsapp_calls_list` devolve só ligações de conversas que a pessoa abre; `voip_calls_list` sem contato
+    devolve só as ligações do próprio agente (administrador vê todas); desligar é de quem ligou ou do administrador.
+  - **Só administrador ou a caixinha da área:** relatórios de agendamentos, formulários e origem de leads ("Gerenciar
+    relatórios"); lista e detalhe da TopSend ("Gerenciar campanhas"); desconectar Linear, Notion e Shopify (administrador);
+    criar modelo de pesquisa de satisfação na Meta (administrador).
+  - Em pedido com vários itens, `skipped` maior que zero NÃO é erro: diga ao usuário quantos ficaram de fora por falta de acesso.
 - **Respostas de formulário** (`lead_forms_responses_list/show`, `lead_forms_stats`, `lead_forms_test_run`): administrador ou
   **Gerenciar Formulários**. As respostas de UM contato continuam em `contacts_form_entries_list`.
 - **Mesclar contatos** (`contacts_create_4` — "Mesclar Contatos", `POST actions/contact_merge`): administrador ou **Gerenciar contatos**

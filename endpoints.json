@@ -2473,7 +2473,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages/{id}/forward",
   "title": "Encaminhar Mensagem",
-  "description": "Encaminha a mensagem para target_conversation_ids. Obrigatorios: conversation_id, id, target_conversation_ids.",
+  "description": "Encaminha a mensagem para target_conversation_ids. Obrigatorios: conversation_id, id, target_conversation_ids. Desde 01/12/2026: cada conversa de destino precisa ser uma que o usuário consegue abrir; as demais são puladas.",
   "category": "Mensagens",
   "params": [
    {
@@ -2498,7 +2498,7 @@
     "description": "IDs das conversas destino"
    }
   ],
-  "returns": "resultado do encaminhamento",
+  "returns": "{ forwarded, skipped }. Nenhum destino permitido: 422.",
   "common_use_cases": [
    "Cadastro inicial de mensagem",
    "Automação a partir de evento externo",
@@ -2911,7 +2911,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/funnels/{id}/reassign_agent",
   "title": "Reatribuir Agente dos Cards do Funil (Kanban)",
-  "description": "Funil = kanban. Reatribui agentes dos cards do funil em massa.",
+  "description": "Funil = kanban. Reatribui agentes dos cards do funil em massa. Desde 01/12/2026: só administrador ou cargo com Gerenciar funis; troca só nos cards que o usuário enxerga.",
   "category": "Funis",
   "params": [
    {
@@ -2936,7 +2936,7 @@
     "description": "Agente destino"
    }
   ],
-  "returns": "{ reassigned: N }",
+  "returns": "{ reassigned, skipped }",
   "common_use_cases": [
    "Cadastro inicial de funil",
    "Automação a partir de evento externo",
@@ -3580,7 +3580,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/kanban_items/reorder",
   "title": "Reordenar Items",
-  "description": "Reordena a posicao dos cards. Envie [{id, position, funnel_stage}].",
+  "description": "Reordena a posicao dos cards. Envie [{id, position, funnel_stage}]. Desde 01/12/2026: move só os cards que o usuário pode editar (até 500 por pedido); os demais, e etapa que não é do funil do card, são pulados.",
   "category": "Itens",
   "params": [
    {
@@ -3591,7 +3591,7 @@
     "description": "{id, position, funnel_stage}"
    }
   ],
-  "returns": "cards atualizados",
+  "returns": "{ reordered, skipped }. Nenhum card permitido: 422.",
   "common_use_cases": [
    "Cadastro inicial de item Kanban",
    "Automação a partir de evento externo",
@@ -4574,7 +4574,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/kanban_items/{id}/link_conversation",
   "title": "Vincular Conversa",
-  "description": "Vincula uma conversa ao card.",
+  "description": "Vincula uma conversa ao card. Desde 01/12/2026: só conversa que o usuário consegue abrir; senão 422 conversation_not_reachable (mesma resposta para conversa inexistente).",
   "category": "Itens",
   "params": [
    {
@@ -8114,7 +8114,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/canned_responses/{id}/send_blocks",
   "title": "Enviar Blocos",
-  "description": "Dispara os blocos da resposta como mensagens sequenciais na conversa. Obrigatorios: conversation_id (display_id).",
+  "description": "Dispara os blocos da resposta como mensagens sequenciais na conversa. Obrigatorios: conversation_id (display_id). Desde 01/12/2026: só em conversa que o usuário consegue abrir (401).",
   "category": "Respostas Rapidas",
   "params": [
    {
@@ -10195,7 +10195,7 @@
   "method": "PATCH",
   "path": "/api/v1/accounts/{account_id}/conversations/{conversation_id}/scheduled_messages/{id}",
   "title": "Atualizar Agendada",
-  "description": "Atualiza mensagem agendada (wrapper scheduled_message). Campos: content, scheduled_at, title, inbox_id, is_recurrent, period, recurrence_count. (2026-07-21) Trocar o period agora PERSISTE; editar scheduled_at REARMA o envio; mensagem sent/failed editada com data futura VOLTA a pending (reativação — só fluxo manual).",
+  "description": "Atualiza mensagem agendada (wrapper scheduled_message). Campos: content, scheduled_at, title, inbox_id, is_recurrent, period, recurrence_count. (2026-07-21) Trocar o period agora PERSISTE; editar scheduled_at REARMA o envio; mensagem sent/failed editada com data futura VOLTA a pending (reativação — só fluxo manual). Desde 01/12/2026: a edição não troca a conversa (422) e ignora inbox_id; para outra conversa, crie uma nova agendada nela.",
   "category": "Mensagens Agendadas",
   "params": [
    {
@@ -10773,7 +10773,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/flows/{id}",
   "title": "Detalhe do Flow",
-  "description": "Retorna detalhes completos de um flow, incluindo blocos e conexoes. Retorna detalhes completos de UM flow específico pelo ID. Inclui campos relacionais quando aplicável.",
+  "description": "Retorna detalhes completos de um flow, incluindo blocos e conexoes. Retorna detalhes completos de UM flow específico pelo ID. Inclui campos relacionais quando aplicável. Desde 01/12/2026: o desenho do fluxo é só de administrador ou cargo com Gerenciar FlowBuilder (401 para os demais); flows_list segue aberto.",
   "category": "Flows",
   "params": [
    {
@@ -24640,7 +24640,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/flows/{flow_id}/versions",
   "title": "Histórico de Versões do Flow",
-  "description": "Lista o histórico de edições do flow: quem editou, quando, resumo do diff. ADMIN-ONLY.",
+  "description": "Lista o histórico de edições do flow: quem editou, quando, resumo do diff. ADMIN-ONLY. Desde 01/12/2026: só administrador ou Gerenciar FlowBuilder.",
   "category": "Flows",
   "params": [
    {
@@ -24672,7 +24672,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/flows/{flow_id}/versions/{id}",
   "title": "Detalhe de Versão do Flow",
-  "description": "Retorna uma versão específica com o snapshot completo do canvas naquele momento. ADMIN-ONLY.",
+  "description": "Retorna uma versão específica com o snapshot completo do canvas naquele momento. ADMIN-ONLY. Desde 01/12/2026: só administrador ou Gerenciar FlowBuilder.",
   "category": "Flows",
   "params": [
    {
@@ -32234,7 +32234,7 @@
   "method": "PATCH",
   "path": "/api/v1/accounts/{account_id}/scheduled_messages/{id}",
   "title": "Editar Mensagem Agendada",
-  "description": "Edita um disparo agendado da conta (o que aparece na Agenda) sem precisar passar pela conversa. ATENÇÃO ao formato: aqui os campos vão SOLTOS no corpo, sem o embrulho scheduled_message que a rota dentro da conversa exige. Mudar scheduled_at para uma data futura RELIGA um disparo já enviado ou falhado. Follow-up de agendamento (source_type Booking) é recusado com 422, porque o texto dele é montado na hora do envio. Só admin, quem criou ou o responsável pela conversa consegue editar.",
+  "description": "Edita um disparo agendado da conta (o que aparece na Agenda) sem precisar passar pela conversa. ATENÇÃO ao formato: aqui os campos vão SOLTOS no corpo, sem o embrulho scheduled_message que a rota dentro da conversa exige. Mudar scheduled_at para uma data futura RELIGA um disparo já enviado ou falhado. Follow-up de agendamento (source_type Booking) é recusado com 422, porque o texto dele é montado na hora do envio. Só admin, quem criou ou o responsável pela conversa consegue editar. Desde 01/12/2026: exige que o usuário ainda consiga abrir a conversa da mensagem (401).",
   "category": "Mensagens Agendadas",
   "params": [
    {
