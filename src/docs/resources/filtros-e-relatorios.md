@@ -12,7 +12,43 @@ período/atendente/etapa/valor sem tentativa e erro. Tabelas extraídas do códi
 | **B — JSON-string na QUERY** | `*_custom_attribute_filters` do Kanban, `conversation_filters`/`contact_filters`/`kanban_filters` das buscas | STRING com o JSON serializado (`"[{\"attribute_key\":...}]"`) |
 
 Regra de bolso: ferramenta POST de filtro = array nativo; parâmetro de filtro em ferramenta GET =
-JSON-string. NUNCA mande array-de-objetos em parâmetro de query.
+JSON-string. NUNCA mande array-de-objetos em parâmetro de query. (Desde 03/12/2026 o conector converte em texto JSON
+se você mandar objeto ou lista de objetos num parâmetro de query; mesmo assim, prefira mandar o texto.)
+
+## Filtro "Filtros" dos relatórios padrão — `report_scope` (03/12/2026)
+
+O mesmo filtro do botão "Filtros" das telas de relatório. Parâmetro `report_scope` (JSON-string, padrão B) aceito por:
+`lionchat_reports_summary`, `lionchat_reports_list_5` (série), `lionchat_reports_drilldown`, os CSV
+(`lionchat_reports_list_7/8/9/10/12`), `lionchat_reports_list` a `_4` (summary_reports por agente/time/caixa/etiqueta/
+canal), `lionchat_reports_list_16`/`_17` (ao vivo), CSAT (`lionchat_csat_list/metrics/download`), SLA
+(`lionchat_sla_list_1/metrics/download`), Kanban (`lionchat_kanban_items_list_3` e `_shared_sales`), Origem
+(`lionchat_lead_origin_reports`), Agendamentos (`lionchat_booking_reports`), Jornada (`lionchat_journey_funnel_reports`)
+e `lionchat_reports_sent_messages`.
+
+Condição: `{attribute_key, filter_operator, values, custom_attribute_type, query_operator}`. "e" liga mais forte que
+"ou" e o `query_operator` fica na condição ANTERIOR (formato do painel). Teto: 20 condições.
+
+| Chave | Operadores | O que conta no período |
+|---|---|---|
+| `inbox_id`, `team_id` | equal_to, not_equal_to | caixa da conversa; time ATUAL da conversa (não há histórico de troca de time) |
+| `labels` (título) | equal_to, not_equal_to | etiqueta COLOCADA dentro do período |
+| `origin_platform`, `origin_paid` | equal_to, not_equal_to | origem gravada no nascimento da conversa |
+| `phone_prefix` | starts_with | telefone do contato (ex.: `"+5515"`) |
+| `card_funnel_stage` | equal_to, not_equal_to | `values`: `"funnel:<id>"` ou `"stage:<id>:<etapa>"`; card que ENTROU no funil/etapa no período |
+| atributo personalizado | conforme o tipo (equal_to, not_equal_to, contains, is_present, is_greater_than...) | `custom_attribute_type` = `conversation_attribute` ou `contact_attribute`; conta quem MUDOU para o valor dentro do período (histórico desde 12/09/2026: período que começa antes disso não aceita atributo) |
+
+Regras:
+- Só vale para quem vê relatório. Para atendente sem acesso o filtro é IGNORADO (o número dele nunca sai recortado).
+- Formato errado, chave desconhecida ou filtro pesado demais para o período = **422** com o motivo. Diminua o período.
+- Kanban: recorta pela conversa principal do card (card sem conversa sai). O atributo do CARD vai à parte, em
+  `card_custom_attribute_filters` (+ `custom_attribute_match`), pelo valor ATUAL do campo.
+- Origem: lead órfão (contato sem conversa) sai. Agendamentos: compromisso sem conversa sai.
+- Jornada: vale para a PESSOA. Telefone e atributo do contato contam no contato; os outros campos contam quando a pessoa
+  tem uma conversa que bate (o negativo vira "nenhuma conversa bate").
+- Relatórios personalizados (`custom_dashboards`) NÃO recebem este filtro.
+
+Exemplo (conversas da caixa 3 de quem é do DDD 15):
+`report_scope = "[{\"attribute_key\":\"inbox_id\",\"filter_operator\":\"equal_to\",\"values\":[3],\"query_operator\":\"and\"},{\"attribute_key\":\"phone_prefix\",\"filter_operator\":\"starts_with\",\"values\":[\"+5515\"]}]"`
 
 ## 1. Conversas — `lionchat_conversations_filter`
 

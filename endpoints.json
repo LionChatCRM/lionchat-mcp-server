@@ -4418,6 +4418,27 @@
     "location": "query",
     "required": false,
     "description": "true = traz sharedSalesSummary e sharedSalesBySeller (vendas sozinho x compartilhadas com co-participante). Sem o parametro a resposta e a de sempre."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta pela conversa principal do card: card SEM conversa sai."
+   },
+   {
+    "name": "card_custom_attribute_filters",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "STRING JSON (array serializado) de condicoes sobre atributos personalizados do CARD: [{\"attribute_key\":\"...\",\"filter_operator\":\"equal_to|not_equal_to|contains|does_not_contain|is_present|is_not_present\",\"values\":[\"...\"]}]. Ex: \"[{\\\"attribute_key\\\":\\\"origem\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[\\\"indicacao\\\"]}]\". NAO enviar como array nativo — o backend faz JSON.parse da string. No relatorio vale o valor ATUAL do campo do card (sem historico)."
+   },
+   {
+    "name": "custom_attribute_match",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "'all' (E — todas as condicoes de atributo, padrao) ou 'any' (OU — qualquer uma)"
    }
   ],
   "returns": "objeto de metricas agregadas do funil (valores ganhos, por etapa, forecast, top deals, stale, coParticipantRanking; com include_shared_sales=true tambem sharedSalesSummary e sharedSalesBySeller) — NAO e array de itens",
@@ -4521,6 +4542,27 @@
     "location": "query",
     "required": false,
     "description": "Linhas por pagina (padrao 50, maximo 500; acima disso para no teto)"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta pela conversa principal do card: card SEM conversa sai."
+   },
+   {
+    "name": "card_custom_attribute_filters",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "STRING JSON (array serializado) de condicoes sobre atributos personalizados do CARD: [{\"attribute_key\":\"...\",\"filter_operator\":\"equal_to|not_equal_to|contains|does_not_contain|is_present|is_not_present\",\"values\":[\"...\"]}]. Ex: \"[{\\\"attribute_key\\\":\\\"origem\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[\\\"indicacao\\\"]}]\". NAO enviar como array nativo — o backend faz JSON.parse da string. No relatorio vale o valor ATUAL do campo do card (sem historico)."
+   },
+   {
+    "name": "custom_attribute_match",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "'all' (E — todas as condicoes de atributo, padrao) ou 'any' (OU — qualquer uma)"
    }
   ],
   "returns": "{total, totalValue, asSellerCount, asCoCount, hiddenCount, nextCursor: {at, id} | null, items: [{id, title, value, wonAt, funnelId, sellerId, sellerName, sellerActive, coId, coName, coActive, canOpen}]}",
@@ -6007,6 +6049,13 @@
     "location": "query",
     "required": false,
     "description": "Opcional (2026-07-24): so as conversas daquela caixa entram no calculo por agente. Exclusivo deste relatorio (os resumos de time/caixa/etiqueta/canal NAO aceitam)."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "Array por agente de { id (user_id), conversations_count, resolved_conversations_count, avg_first_response_time (seg), avg_reply_time (seg), avg_resolution_time (seg) }. NAO existem os campos `name`, `resolved_count` nem `csat_score_average` — pedir satisfacao por aqui devolve vazio e NAO significa que a conta nao tem pesquisa. [29/07] Pode vir uma linha com `id: null` = conversas SEM ATENDENTE; nao e um agente e nao entra em ranking.",
@@ -6049,6 +6098,13 @@
     "location": "query",
     "required": false,
     "description": "true = as MEDIAS contam so o expediente — e so o das caixas que TEM horario de atendimento configurado (working_hours_enabled). [29/07] Nenhuma caixa configurada = os tempos voltam NULOS (travessao na tela), NAO zero. Evento gravado ANTES de 29/07 guarda 0 fabricado e puxa a media pra baixo; periodo que atravessa 29/07 mistura os dois e NAO e confiavel. NAO ligue por padrao: sem expediente configurado a resposta vira \"tempo medio de primeira resposta: 0 segundos\"."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "Array por time de { id, conversations_count, resolved_conversations_count, avg_first_response_time (seg), avg_reply_time (seg), avg_resolution_time (seg) } (sem paginacao/meta). NAO existem os campos `name`, `resolved_count` nem `csat_score_average` — pedir satisfacao por aqui devolve vazio e NAO significa que a conta nao tem pesquisa.",
@@ -6091,6 +6147,13 @@
     "location": "query",
     "required": false,
     "description": "true = as MEDIAS contam so o expediente — e so o das caixas que TEM horario de atendimento configurado (working_hours_enabled). [29/07] Nenhuma caixa configurada = os tempos voltam NULOS (travessao na tela), NAO zero. Evento gravado ANTES de 29/07 guarda 0 fabricado e puxa a media pra baixo; periodo que atravessa 29/07 mistura os dois e NAO e confiavel. NAO ligue por padrao: sem expediente configurado a resposta vira \"tempo medio de primeira resposta: 0 segundos\"."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "array por inbox (mesma estrutura do resumo); sem meta",
@@ -6133,6 +6196,13 @@
     "location": "query",
     "required": false,
     "description": "true = as MEDIAS contam so o expediente — e so o das caixas que TEM horario de atendimento configurado (working_hours_enabled). [29/07] Nenhuma caixa configurada = os tempos voltam NULOS (travessao na tela), NAO zero. Evento gravado ANTES de 29/07 guarda 0 fabricado e puxa a media pra baixo; periodo que atravessa 29/07 mistura os dois e NAO e confiavel. NAO ligue por padrao: sem expediente configurado a resposta vira \"tempo medio de primeira resposta: 0 segundos\"."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "array por label; sem meta",
@@ -6175,6 +6245,13 @@
     "location": "query",
     "required": false,
     "description": "SEM EFEITO neste relatorio — ele so CONTA conversas por status, nao calcula nenhum tempo. Mandar true nao muda nada na resposta."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "OBJETO { \"<tipo de canal>\": { open, resolved, pending, snoozed, muted, total } }, uma chave por tipo (ex.: \"Channel::Whatsapp\", \"Channel::Waha\", \"Channel::Instagram\") mais \"Channel::None\" = conversas cuja caixa foi excluida. `total` ja soma os 5 status daquele canal, inclusive `muted` (silenciadas). Sem meta e sem paginacao.",
@@ -6252,6 +6329,13 @@
     "location": "query",
     "required": false,
     "description": "Deslocamento de fuso em horas (ex: -3 pra Brasilia) — afeta SO o agrupamento dos pontos do grafico (fronteira do dia/hora), NAO altera totais de summary. Opcional. Ausente usa o fuso DA CONTA (correto para quase todos os casos); so envie para olhar de OUTRO fuso, em horas (ex: -3)."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "array de { value, timestamp[, count] } (sem meta)",
@@ -6344,6 +6428,13 @@
     "location": "query",
     "required": false,
     "description": "Página (25 por página, fixo). Padrão 1."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "{ meta: { metric, since, until (o recorte REAL do ponto, Unix), page, per_page, total_count (conversas do ponto), visible_count (as que a pessoa pode abrir), hidden_count (fora por permissão) }, payload: [{ id, display_id (número da conversa na tela), status, created_at (Unix), contact_name, inbox_name, assignee_name, detail }] }. detail = o porquê de cada conversa: {count} (quantas mensagens/eventos dela caíram no ponto) nas contagens de mensagens e resoluções, {seconds} nas médias de tempo, ou null.",
@@ -6407,6 +6498,13 @@
     "location": "query",
     "required": false,
     "description": "Deslocamento de fuso em horas (ex: -3). NAO altera os totais do summary — so afeta agrupamento em endpoints de serie temporal. Opcional. Ausente usa o fuso DA CONTA (correto para quase todos os casos); so envie para olhar de OUTRO fuso, em horas (ex: -3)."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "{ conversations_count, incoming_messages_count, outgoing_messages_count, resolutions_count, avg_first_response_time (seg), avg_resolution_time (seg), median_first_response_time (seg), median_resolution_time (seg), reply_time (seg — tempo medio de resposta), previous: {...mesma estrutura...} }",
@@ -6501,6 +6599,13 @@
     "location": "query",
     "required": false,
     "description": "Timestamp"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "arquivo CSV (agents_report.csv)",
@@ -6522,7 +6627,15 @@
   "title": "Detalhes por Inbox",
   "description": "Exporta CSV de relatorio por inbox.",
   "category": "Relatorios",
-  "params": [],
+  "params": [
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
   "returns": "arquivo CSV (inboxes_report.csv)",
   "common_use_cases": [
    "Dashboard: contar/exibir relatórios",
@@ -6542,7 +6655,15 @@
   "title": "Detalhes por Label",
   "description": "Exporta CSV de relatorio por label.",
   "category": "Relatorios",
-  "params": [],
+  "params": [
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
   "returns": "arquivo CSV (labels_report.csv)",
   "common_use_cases": [
    "Dashboard: contar/exibir relatórios",
@@ -6562,7 +6683,15 @@
   "title": "Detalhes por Time",
   "description": "Exporta CSV de relatorio por time.",
   "category": "Relatorios",
-  "params": [],
+  "params": [
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
   "returns": "arquivo CSV (teams_report.csv)",
   "common_use_cases": [
    "Dashboard: contar/exibir relatórios",
@@ -6624,7 +6753,15 @@
   "title": "Resumo de Conversas",
   "description": "Exporta CSV de resumo de conversas.",
   "category": "Relatorios",
-  "params": [],
+  "params": [
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
   "returns": "arquivo CSV (conversations_summary_report.csv)",
   "common_use_cases": [
    "Dashboard: contar/exibir relatórios",
@@ -6741,6 +6878,13 @@
     "location": "query",
     "required": false,
     "description": "Opcional (2026-07-24): recorta as metricas por UM atendente responsavel."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "{ open, unattended, unassigned, pending, snoozed } — `snoozed` (adiadas) entrou em 29/07. Fila real = open + pending + snoozed. `unattended`/`unassigned` sao subconjuntos de `open`, nao somam com ele.",
@@ -6790,6 +6934,13 @@
     "location": "query",
     "required": false,
     "description": "Opcional (2026-07-24): recorta as metricas por UM atendente responsavel."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "array { open, unattended, unassigned, <group_id> } (sem meta)",
@@ -16024,6 +16175,13 @@
     "location": "query",
     "required": false,
     "description": "Numero da pagina — pagine ate has_more=false pra percorrer tudo"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "array de applied_sla (registros de violacao)",
@@ -16093,6 +16251,13 @@
     "location": "query",
     "required": false,
     "description": "Filtra por atendente responsavel (admin; agente comum ve so o proprio)"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "{ total_applied_slas, number_of_sla_misses, hit_rate } — hit_rate e STRING tipo '95.5%'",
@@ -16110,7 +16275,15 @@
   "title": "Exportar SLAs",
   "description": "Exporta CSV das conversas que estouraram SLA. ENTERPRISE-only, Admin. ARQUIVO GRANDE (27/11/2026): até 2.000 linhas a resposta é o CSV na hora, como sempre. Acima disso o arquivo é gerado em segundo plano e a resposta é 202 com {id, status, rows_done, rows_total, status_url} em vez do CSV: consulte com lionchat_data_exports_show (a cada ~30 s; arquivo de dezenas de milhares de linhas leva alguns minutos) e, com status completed e file_available true, baixe com lionchat_data_exports_download. Não repita o pedido enquanto espera: o mesmo pedido devolve a mesma exportação. Diga à pessoa que o arquivo está sendo preparado e que ela também recebe o aviso em Notificações.",
   "category": "SLA",
-  "params": [],
+  "params": [
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
   "returns": "CSV (até 2.000 linhas) ou 202 + {id, status, status_url}",
   "common_use_cases": [
    "Dashboard: contar/exibir políticas SLA",
@@ -23511,6 +23684,13 @@
     "location": "query",
     "required": false,
     "description": "Filtrar por nota"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "Lista PURA (a resposta E o array, sem embrulho: nao ha meta nem payload) — 25 respostas por pagina, use `page` para as proximas; NAO vem total nenhum na resposta (para totais e distribuicao de notas use a ferramenta de metricas de CSAT). So aparecem pesquisas RESPONDIDAS. Cada item traz id, rating, feedback_message, csat_review_notes, review_notes_updated_at/by, account_id, message_id, conversation_id (display_id), contact (objeto do contato), assigned_agent (objeto do agente) e created_at (unix). Devolve `[]` quando nao ha respostas no filtro. Atencao: agente nao-admin so ve o proprio CSAT — o filtro user_ids e ignorado para ele.",
@@ -23571,6 +23751,13 @@
     "location": "query",
     "required": false,
     "description": "Filtra por nota (1-5)"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "{ total_count, ratings_count (hash rating=>qtd), total_sent_messages_count }",
@@ -23602,6 +23789,13 @@
     "location": "query",
     "required": false,
     "description": "Fim do periodo. Aceita: unix em SEGUNDOS (o mais seguro), unix em milissegundos, ISO 8601 (com Z ou offset; sem offset vale a hora da conta) e data pura AAAA-MM-DD (dia INTEIRO no fuso da conta: inicio 00:00:00, fim 23:59:59). Texto ilegivel devolve 400 com a explicacao do formato."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "CSV (até 2.000 linhas) ou 202 + {id, status, status_url}",
@@ -25118,6 +25312,13 @@
     "location": "query",
     "required": false,
     "description": "true = só pageviews de quem virou conversa"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui vale para a PESSOA (modo por contato): telefone e atributo do contato contam no proprio contato; os outros campos contam quando a pessoa tem uma conversa que bate (o negativo = nenhuma conversa bate)."
    }
   ],
   "returns": "{ nodes: [{ path, stage, visits, unique_visitors }], edges: [{ from, to, count }], totals }",
@@ -28095,6 +28296,13 @@
     "location": "query",
     "required": false,
     "description": "Agrupamento do resultado: platform, kind, campaign, adset ou creative"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta as conversas: lead orfao (contato sem conversa) sai."
    }
   ],
   "returns": "{ period, totals: { conversations, classified, unclassified, orphan_leads, unique_leads, won_leads, conversion_rate }, by_platform, by_kind, by_campaign, by_adset, by_creative, by_paid } `by_paid` (25/10/2026): sempre as quatro linhas paid/not_paid/unknown/unclassified, cada uma {value, conversations, won, conversion_rate}, somando o mesmo total do topo.",
@@ -36635,6 +36843,13 @@
     "location": "query",
     "required": false,
     "description": "day | week | month (agrupamento da timeline; default day)"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta pela conversa do compromisso: compromisso SEM conversa sai."
    }
   ],
   "returns": "{period: {since, until, group_by}, totals: {total, pending, completed, cancelled, snoozed, attended, no_show, attendance_rate, attendance_basis}, timeline: [{period, count}], by_event_type, by_agent, by_origin, treatments: {em_andamento, atrasados, comecaram, concluidos, encerrados, previstas, marcadas, aconteceram, faltaram, nao_marcadas, taxa, percentual, parados, duracao, linha, por_tipo}} | com source=agenda vem tambem source: 'agenda' e appointment_types: [{key, name}]; by_origin vazio e treatments nulo",
@@ -38912,6 +39127,48 @@
    "lionchat_data_exports_show",
    "lionchat_data_exports_download",
    "lionchat_kanban_items_export"
+  ]
+ },
+ {
+  "id": "lionchat_reports_sent_messages",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/reports/sent_messages",
+  "title": "Mensagens Enviadas por Mês (modelos x normais e custo da Meta)",
+  "description": "Bloco \"Mensagens enviadas\" da aba Conversas: por MES (no fuso da conta), quantas mensagens normais e quantos MODELOS do WhatsApp oficial (por categoria: utility, marketing, authentication e \"\" = sem categoria) foram enviados, e ao lado quantas a Meta registrou como COBRADAS (charged; conversa de atendimento e gratis e nao entra). Serve para estimar o custo da Meta. Modelo = caixa do WhatsApp oficial E (envio com template_params OU campanha de MENSAGEM); falhadas, notas e recebidas nao contam. Todo mes do periodo aparece, zerado se for o caso. Com report_scope (filtro) a coluna da Meta nao vem (meta_available false: a cobranca da Meta nao guarda a conversa). Periodo maximo: 13 meses (400 dias). So para quem ve relatorio.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Inicio do periodo: segundos Unix, ISO 8601 ou data (YYYY-MM-DD, dia inteiro no fuso da conta)"
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Fim do periodo (mesmos formatos de since). Maximo 400 dias depois de since"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
+  "returns": "{ timezone, meta_available, months: [{ month: \"YYYY-MM\", regular, template, template_categories: { utility, marketing, authentication, \"\": n }, charged, charged_categories }] } (charged e charged_categories = null com filtro)",
+  "common_use_cases": [
+   "Estimar o custo da Meta por mes",
+   "Comparar modelos enviados x cobrados pela Meta",
+   "Ver o volume de mensagens normais x modelos de uma caixa (com report_scope)"
+  ],
+  "related_tools": [
+   "lionchat_reports_summary",
+   "lionchat_reports_list_5",
+   "lionchat_inboxes_health"
   ]
  }
 ]
