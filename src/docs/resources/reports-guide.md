@@ -141,6 +141,19 @@ conversa antiga que NÃO aparece no relatório de hoje (régua antiga por criaç
 
 ---
 
+### `lionchat_reports_sent_messages` — Mensagens enviadas por mês e custo da Meta (2026-12-03)
+
+Por MÊS (fuso da conta): mensagens normais (`regular`), modelos do WhatsApp oficial (`template`, com
+`template_categories`: `utility`, `marketing`, `authentication`, `""` = sem categoria) e o que a Meta registrou como
+COBRADO (`charged`, `charged_categories`; conversa de atendimento é grátis e não entra). `since`/`until` obrigatórios,
+máximo 400 dias. Todo mês do período aparece, zerado se for o caso.
+- "Modelo" = caixa do WhatsApp oficial E (envio com `template_params` OU campanha de mensagem). Falhadas, notas e
+  recebidas não contam. É a nossa conta (estimado); `charged` é a da Meta. Diferença é normal (modelo enviado e não
+  entregue não é cobrado) — mostre as duas e explique.
+- Com `report_scope` a coluna da Meta não vem (`meta_available: false`): a cobrança da Meta não guarda a conversa.
+- Para custo em reais, multiplique `charged` por categoria pela tabela de preços da Meta do país do cliente (a
+  plataforma não guarda preço).
+
 ## Tabela "qual usar pra cada pergunta"
 
 | Usuário pede... | Ferramenta |
@@ -163,6 +176,13 @@ conversa antiga que NÃO aparece no relatório de hoje (régua antiga por criaç
 | "vendas com SDR", "comissão dividida", "quanto cada SDR trouxe", "vendas sozinho x compartilhadas" | `lionchat_kanban_items_list_3` (`coParticipantRanking`; `include_shared_sales=true` para o quadro) e a lista `lionchat_kanban_items_shared_sales` — ver `lionchat://docs/filtros-e-relatorios` §4 |
 
 ---
+
+## Filtro avançado em qualquer relatório (2026-12-03)
+
+Todos os relatórios padrão aceitam `report_scope` (texto JSON com a lista de condições do botão "Filtros": caixa, time,
+etiqueta, origem, DDD, funil/etapa e atributo personalizado). Formato, chaves e o que cada uma conta no período:
+`lionchat://docs/filtros-e-relatorios`, seção "Filtro Filtros dos relatórios padrão". Para atendente sem acesso a
+relatórios ele é ignorado; formato errado ou filtro pesado devolve 422 com o motivo.
 
 ## Detalhe dos principais endpoints
 

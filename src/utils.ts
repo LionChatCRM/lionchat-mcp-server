@@ -201,6 +201,9 @@ export function separateParams(
   const isPlainObject = (v: unknown): v is Record<string, unknown> =>
     !!v && typeof v === 'object' && !Array.isArray(v);
 
+  const needsJsonText = (v: unknown): boolean =>
+    isPlainObject(v) || (Array.isArray(v) && v.some((item) => !!item && typeof item === 'object'));
+
   const deepMerge = (target: Record<string, unknown>, source: Record<string, unknown>): void => {
     for (const [k, v] of Object.entries(source)) {
       const existing = target[k];
@@ -250,7 +253,11 @@ export function separateParams(
             // so buildQueryString emits priorities[]=a&priorities[]=b (multi-value support).
             queryParams[wireKey] = value;
           } else {
-            queryParams[key] = String(value);
+            // AIDEV-NOTE: [relatorios-filtros-avancados 03/12] objeto, ou lista com objeto dentro, vira TEXTO JSON:
+            // `report_scope` e `card_custom_attribute_filters` sao texto JSON no servidor, e `String()` mandava
+            // "[object Object]" quando a IA passava a lista de condicoes como objeto. Lista de valores simples
+            // continua como sempre (`String(['a','b'])` = "a,b").
+            queryParams[key] = needsJsonText(value) ? JSON.stringify(value) : String(value);
           }
         }
         break;
