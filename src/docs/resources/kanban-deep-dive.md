@@ -358,17 +358,21 @@ Aba desconhecida cai em Notas. `scheduled-messages` só existe em card com conve
 
 ## Posição (ordering)
 
+> Não existe `/api/v2/kanban/...` nem `/api/v1/accounts/{account_id}/kanban/items/{id}`: o card mora em
+> `kanban_items`. Em `kanban/items/{item_id}/` só ficam os anexos (`attachments`, `note_attachments`).
+
 Cada KanbanItem tem `position` (integer). Cards ordenados ASC dentro da etapa.
 
 Reordenação:
-- API endpoint: `POST /api/v2/kanban/items/reorder`
-- Recebe array com nova ordem `[{id: 5, position: 1}, {id: 8, position: 2}]`
-- Recalcula `position` em todas as etapas afetadas
+- API endpoint: `POST /api/v1/accounts/{account_id}/kanban_items/reorder` (ferramenta `lionchat_kanban_items_reorder`)
+- Body: `{positions: [{id: 5, position: 1, funnel_stage: "qualificado"}, {id: 8, position: 2}]}` (`funnel_stage` opcional)
+- Card que a pessoa não pode editar é pulado; nenhum permitido = 422
 
 Mover entre etapas:
-- API endpoint: `POST /api/v2/kanban/items/{id}/move`
-- Body: `{funnel_stage: "qualificado", position: 1}`
-- Atualiza `funnel_stage`, `stage_entered_at`, e `position`
+- API endpoint: `POST /api/v1/accounts/{account_id}/kanban_items/{id}/move_to_stage` (ferramenta `lionchat_kanban_items_create_1`)
+- Body: `{funnel_stage: "qualificado"}` (e `funnel_id` para levar a outro funil)
+- Atualiza `funnel_stage` e `stage_entered_at`
+- Trocar de FUNIL com troca de responsáveis: `POST /api/v1/accounts/{account_id}/kanban_items/{id}/move` (`funnel_id`, `replace_agent_id`)
 
 ## Atividades (activities)
 
@@ -473,7 +477,7 @@ Funil "Vendas"
 └── Perdido: 2 cards | R$ 4.000
 ```
 
-Endpoint: `GET /api/v2/kanban/items/counts` retorna contagem + soma por etapa.
+Endpoint: `GET /api/v1/accounts/{account_id}/funnels/{id}/stage_stats` (ferramenta `lionchat_funnels_list_1`) retorna contagem + soma por etapa.
 
 ## Controle de acesso por funil (2026-06-10)
 
@@ -552,7 +556,7 @@ Use cases:
 ### Quando uma conversa vincula a um card
 - Manual via UI ("vincular ao Kanban")
 - Automação via `automation_rule.actions` com action `add_to_kanban`
-- API call em `POST /api/v2/kanban/items` com `conversation_display_id`
+- API call em `POST /api/v1/accounts/{account_id}/kanban_items` com `kanban_item.conversation_display_id` (ferramenta `lionchat_kanban_items_create`)
 
 ### Como o card "sabe" sobre o cliente
 
@@ -848,7 +852,7 @@ Cada card pode receber atributos custom de 3 origens diferentes. **A escolha do 
 | Checklist reusável de card | custom_attribute em jsonb | **`kanban_config.checklist_templates`** |
 | Automação ao ganhar | custom_attribute | **`funnel.settings.automations`** (Sistema 1) |
 
-## Métricas úteis (via GET /api/v2/kanban/items)
+## Métricas úteis (via GET /api/v1/accounts/{account_id}/kanban_items)
 
 - Tempo médio em cada etapa: `stage_entered_at` vs agora
 - Taxa de conversão: cards em "ganho" vs total criado no período
