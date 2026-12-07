@@ -1285,8 +1285,15 @@ flow_data tem o formato Vue Flow: { nodes: [...], edges: [...] }.
   Handles: o id de cada branch (mode branches); "success" (mode distribute_agents).
 
 ▸ ai_call ("Ligar com IA", 17/10/2026 — so em conta com ai_calling + lioncalls_calling)
-  A IA liga para o TELEFONE DO CONTATO da conversa do fluxo pela linha de ligacao do WhatsApp (LionCalls).
+  A IA liga para o TELEFONE DO CONTATO da conversa do fluxo pela linha de ligacao do WhatsApp (LionCalls) OU,
+  desde 07/12/2026, pelo RAMAL da VTCall do agente de ligacao (agente com has_ramal: true na lista).
   data: { aiCallAgentId: <id de lionchat_captain_call_agents_list>, aiCallInboxId: <id de meta.dial_inboxes> }
+  Agente com has_ramal: true liga pelo ramal: NAO mande aiCallInboxId (e ignorado) e a conta nao precisa de caixa
+  com ligacao. aiCallVia ("ramal"/"whatsapp") e CALCULADO PELO SERVIDOR ao salvar, pelo agente: o que voce mandar
+  e trocado. Agente que perder o ramal depois sai por "error" ("abra o bloco e salve de novo") ate o fluxo ser salvo.
+  Pelo ramal: so numero do Brasil; fila por ramal (espera ate 2 h); numero inexistente, atendeu sem audio ou a IA
+  nao entrou = "error"; ligacao sem audio nao se repete para o mesmo numero no mesmo dia; o card vai para a conversa
+  do fluxo.
   aiCallAgentId e de um AGENTE DE LIGACAO. NUNCA use o id de um agente de TEXTO (lionchat_captain_assistants_*): o
   agente de ligacao so aponta para um de texto em captain_assistant_id. Se captain_call_agents_list nao estiver
   entre as suas ferramentas, PESQUISE pelo nome antes de dizer que nao existe; agente que ja existe nao se recria.

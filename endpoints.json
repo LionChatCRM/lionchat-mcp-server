@@ -30829,10 +30829,10 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/captain/call_agents",
   "title": "Listar Agentes de Ligacao",
-  "description": "Agente de LIGACAO (area \"Agentes de ligacao\", separada dos agentes de texto desde 24/09/2026). Nao ocupa vaga de IA do plano. Exige Admin ou cargo com captain_manage — EXCETO para quem edita fluxo (Admin ou flowbuilder_manage): esse recebe a forma LEVE (so id e name de cada agente, e as linhas recortadas pelas caixas que ve), que e o que o node ai_call do FlowBuilder precisa. Devolve tambem meta.dial_inboxes: as caixas que podem fazer ligacao (LionCalls ligada) — use o id no data.aiCallInboxId do node ai_call.",
+  "description": "Agente de LIGACAO (area \"Agentes de ligacao\", separada dos agentes de texto desde 24/09/2026). Nao ocupa vaga de IA do plano. Exige Admin ou cargo com captain_manage — EXCETO para quem edita fluxo (Admin ou flowbuilder_manage): esse recebe a forma LEVE (so id e name de cada agente, e as linhas recortadas pelas caixas que ve), que e o que o node ai_call do FlowBuilder precisa. Devolve tambem meta.dial_inboxes: as caixas que podem fazer ligacao (LionCalls ligada) — use o id no data.aiCallInboxId do node ai_call. Desde 07/12/2026 cada agente traz tambem has_ramal (liga pelo ramal da VTCall) e sip_ramal (so o numero, sem servidor nem senha) — inclusive na forma LEVE — e, na forma completa, ramal_flows_count (quantos fluxos ligam pelo ramal com este agente). No node ai_call, agente com has_ramal: true dispensa aiCallInboxId.",
   "category": "Assistentes",
   "params": [],
-  "returns": "{ payload: [agente de ligacao { id, name, objective, first_message, style, voice_provider, engine, voice_id, elevenlabs_agent_id, max_duration_seconds, captain_assistant_id, captain_assistant_name, sip_ramal, sip_server, sip_port, max_concurrent_calls, new_conversation_inbox_id, has_sip_password }], meta: { dial_inboxes: [{id, name}] } }",
+  "returns": "{ payload: [agente de ligacao { id, name, objective, first_message, style, voice_provider, engine, voice_id, elevenlabs_agent_id, max_duration_seconds, captain_assistant_id, captain_assistant_name, sip_ramal, sip_server, sip_port, max_concurrent_calls, new_conversation_inbox_id, has_sip_password, has_ramal, ramal_flows_count }], meta: { dial_inboxes: [{id, name}] } }",
   "common_use_cases": [
    "Ver agentes de ligacao configurados",
    "Descobrir qual caixa pode ligar"
@@ -30849,7 +30849,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/captain/call_agents/{id}",
   "title": "Ver Agente de Ligacao",
-  "description": "Agente de LIGACAO (area \"Agentes de ligacao\", separada dos agentes de texto desde 24/09/2026). Nao ocupa vaga de IA do plano. Exige Admin ou cargo com captain_manage.",
+  "description": "Agente de LIGACAO (area \"Agentes de ligacao\", separada dos agentes de texto desde 24/09/2026). Nao ocupa vaga de IA do plano. Exige Admin ou cargo com captain_manage. Desde 07/12/2026 cada agente traz tambem has_ramal (liga pelo ramal da VTCall) e sip_ramal (so o numero, sem servidor nem senha) — inclusive na forma LEVE — e, na forma completa, ramal_flows_count (quantos fluxos ligam pelo ramal com este agente). No node ai_call, agente com has_ramal: true dispensa aiCallInboxId.",
   "category": "Assistentes",
   "params": [
    {
@@ -30860,7 +30860,7 @@
     "description": "ID do agente de ligacao"
    }
   ],
-  "returns": "agente de ligacao { id, name, objective, first_message, style, voice_provider, engine, voice_id, elevenlabs_agent_id, max_duration_seconds, captain_assistant_id, captain_assistant_name, sip_ramal, sip_server, sip_port, max_concurrent_calls, new_conversation_inbox_id, has_sip_password }",
+  "returns": "agente de ligacao { id, name, objective, first_message, style, voice_provider, engine, voice_id, elevenlabs_agent_id, max_duration_seconds, captain_assistant_id, captain_assistant_name, sip_ramal, sip_server, sip_port, max_concurrent_calls, new_conversation_inbox_id, has_sip_password, has_ramal, ramal_flows_count }",
   "common_use_cases": [
    "Conferir a configuracao antes de editar"
   ],
