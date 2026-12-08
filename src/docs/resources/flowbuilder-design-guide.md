@@ -1206,7 +1206,11 @@ pela linha de ligacao do WhatsApp (LionCalls).
   ligacao so APONTA para um de texto em `captain_assistant_id`. Se `captain_call_agents_list` nao estiver entre as
   suas ferramentas, **pesquise pelo nome** antes de concluir que nao existe. Agente de ligacao que ja existe na conta
   **nao se recria** — use o id que a lista devolve.
-- `aiCallInboxId`: id de `meta.dial_inboxes` da mesma lista (caixa com a ligacao ligada).
+- `aiCallInboxId`: id de `meta.dial_inboxes` da mesma lista (caixa com a ligacao ligada). **So quando o agente NAO tem
+  ramal.** Agente com `has_ramal: true` na lista liga pelo ramal da VTCall: nao mande `aiCallInboxId` (e ignorado).
+- `aiCallVia` (`ramal`/`whatsapp`) e calculado pelo SERVIDOR ao salvar, pelo agente. Nao adianta mandar: o que voce
+  mandar e trocado. Se o agente mudar de linha depois, o bloco sai por Erro "abra o bloco e salve de novo" ate o fluxo
+  ser salvo outra vez.
 - Saidas: `answered` (atendeu), `no_answer` (nao atendeu/recusou), `error` (nao deu pra ligar; motivo no historico).
   `answered`/`no_answer` sem edge = o flow termina; `error` sem edge = execucao "Falhou".
 - Liga **uma vez**. Para insistir, outro `ai_call` depois de `no_answer` (com um `wait` no meio). **Nunca** ligue

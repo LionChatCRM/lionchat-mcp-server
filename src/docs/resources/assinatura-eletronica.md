@@ -306,7 +306,11 @@ caixa oficial, o código fora da janela de 24 h só chega com o `code_template` 
 - **Envio por outros caminhos**: ação `send_signature_document` no FlowBuilder (28/10: `collection` `ready`/`form`,
   `message` junto do link e `send_link: false` para só gerar; o contrato criado vira `{{contrato.*}}`, com
   `{{contrato.link}}` do titular, para os blocos seguintes), na Macro e na Automação;
-  bloco `generate_contract` no Formulário público (gera pelas respostas e manda o link). Gatilhos do Flow
+  bloco `generate_contract` no Formulário público (gera pelas respostas e manda o link). Falha PASSAGEIRA na geração
+  automática (07/12: `fila_cheia`, `conversor_indisponivel`, `pacote_nao_coube_no_tempo`, `banco_indisponivel`) não perde
+  o contrato: Automação e Macro tentam de novo sozinhas (~2 h, com aviso na conversa só se desistirem), o fluxo de
+  conversa tenta de novo pelo próprio job e a Ferramenta de IA espera a vez dentro do prazo dela (45 s). O código
+  `fila_cheia` continua o mesmo na API. Gatilhos do Flow
   `signature_*` (12 acontecimentos, 29/10) trazem `{{contrato.*}}` — ver `lionchat_flows_schema_reference`. Neles,
   `{{contrato.link}}` (03/11) é o link de quem está na conversa em que o fluxo roda: na conversa da testemunha, o dela; na do
   contrato, o do titular. Para o de quem causou o evento, `{{contrato.assinante.link}}`.

@@ -358,17 +358,21 @@ Aba desconhecida cai em Notas. `scheduled-messages` só existe em card com conve
 
 ## Posição (ordering)
 
+> Não existe `/api/v2/kanban/...` nem `/api/v1/accounts/{account_id}/kanban/items/{id}`: o card mora em
+> `kanban_items`. Em `kanban/items/{item_id}/` só ficam os anexos (`attachments`, `note_attachments`).
+
 Cada KanbanItem tem `position` (integer). Cards ordenados ASC dentro da etapa.
 
 Reordenação:
-- API endpoint: `POST /api/v2/kanban/items/reorder`
-- Recebe array com nova ordem `[{id: 5, position: 1}, {id: 8, position: 2}]`
-- Recalcula `position` em todas as etapas afetadas
+- API endpoint: `POST /api/v1/accounts/{account_id}/kanban_items/reorder` (ferramenta `lionchat_kanban_items_reorder`)
+- Body: `{positions: [{id: 5, position: 1, funnel_stage: "qualificado"}, {id: 8, position: 2}]}` (`funnel_stage` opcional)
+- Card que a pessoa não pode editar é pulado; nenhum permitido = 422
 
 Mover entre etapas:
-- API endpoint: `POST /api/v2/kanban/items/{id}/move`
-- Body: `{funnel_stage: "qualificado", position: 1}`
-- Atualiza `funnel_stage`, `stage_entered_at`, e `position`
+- API endpoint: `POST /api/v1/accounts/{account_id}/kanban_items/{id}/move_to_stage` (ferramenta `lionchat_kanban_items_create_1`)
+- Body: `{funnel_stage: "qualificado"}` (e `funnel_id` para levar a outro funil)
+- Atualiza `funnel_stage` e `stage_entered_at`
+- Trocar de FUNIL com troca de responsáveis: `POST /api/v1/accounts/{account_id}/kanban_items/{id}/move` (`funnel_id`, `replace_agent_id`)
 
 ## Atividades (activities)
 
@@ -473,7 +477,7 @@ Funil "Vendas"
 └── Perdido: 2 cards | R$ 4.000
 ```
 
-Endpoint: `GET /api/v2/kanban/items/counts` retorna contagem + soma por etapa.
+Endpoint: `GET /api/v1/accounts/{account_id}/funnels/{id}/stage_stats` (ferramenta `lionchat_funnels_list_1`) retorna contagem + soma por etapa.
 
 ## Controle de acesso por funil (2026-06-10)
 
@@ -552,7 +556,7 @@ Use cases:
 ### Quando uma conversa vincula a um card
 - Manual via UI ("vincular ao Kanban")
 - Automação via `automation_rule.actions` com action `add_to_kanban`
-- API call em `POST /api/v2/kanban/items` com `conversation_display_id`
+- API call em `POST /api/v1/accounts/{account_id}/kanban_items` com `kanban_item.conversation_display_id` (ferramenta `lionchat_kanban_items_create`)
 
 ### Como o card "sabe" sobre o cliente
 
@@ -734,8 +738,9 @@ pessoa a importar pela tela; o que segue serve para explicar o que ela vai ver e
   aceita várias opções na mesma célula separadas por `;` e só grava opção que existe. Os demais tipos gravam o texto como
   está na planilha.
 - **Contato**: mesma conversão da importação de contatos. Vai só para o **contato principal do card** (numa linha com
-  vários contatos). Contato novo nasce com os atributos; contato que **já existe** tem o valor **substituído** — conta como
-  alteração (fluxo "Atributo do contato muda", webhook `contact_updated`). Célula vazia nunca apaga.
+  vários contatos). Contato novo nasce com os atributos; contato que **já existe** tem o valor **substituído** — o
+  webhook `contact_updated` sai, mas o fluxo "Atributo do contato muda" **não** dispara (a importação de cards não
+  dispara fluxo nem automação, ver a seção seguinte). Célula vazia nunca apaga.
 - **Resultado** (`lionchat_kanban_items_import_status`): `attributes_applied: true` confirma que os campos foram aplicados;
   `skipped` lista os valores que **não** entraram (`row`, `field`, `message`) e `skipped_count` dá o total. O card nasce
   do mesmo jeito — só aquele valor fica de fora (formato que não converte, opção fora da lista, texto longo demais, ou
@@ -744,6 +749,43 @@ pessoa a importar pela tela; o que segue serve para explicar o que ela vai ver e
   planilha não tem (a mensagem lista quais); `403` = atributo de contato sem a permissão de importar contatos. Sem
   `attributes_applied` no resultado de uma importação que ligou campos = o servidor estava sendo atualizado e os cards
   nasceram sem eles (preencher nos cards, ou excluir e importar de novo — reimportar cria cards novos).
+
+### Como a importação de cards roda e o que ela NÃO dispara (2026-12-04)
+
+Vale para "Importar itens" do Kanban (a importação de contatos e a de empresas seguem as regras delas).
+
+**Como roda**
+- A planilha (até **10.000 linhas** por arquivo) é guardada no servidor e processada em segundo plano, em passos curtos.
+  A pessoa pode fechar o navegador: a importação continua. Se o servidor reiniciar no meio, ela **retoma sozinha** de
+  onde parou, sem repetir nem perder linha.
+- Ritmo: até cerca de 5 linhas por segundo por conta (10.000 linhas levam uns 35 a 40 minutos). Duas importações da
+  mesma conta alternam; várias contas dividem a vez.
+- Se um webhook da conta estiver bloqueado por falhas seguidas, a importação **pausa** e volta sozinha quando ele
+  normalizar (`paused_reason` no andamento).
+- Opção **"pular quem já tem card aberto neste funil"** (`skip_open_cards: 'true'`, só com a coluna de telefone ligada):
+  a linha cujo contato já tem card aberto no funil não cria outro. É a forma certa de **reimportar** uma planilha que
+  parou no meio ou que já foi importada em parte. Sem ela, reimportar cria cards novos (em dobro).
+
+**O que a importação não dispara** (decisão de produto: importar uma lista nunca manda nada sem querer)
+- Nada do que a planilha faz dispara fluxo nem automação: card criado na etapa, etiqueta, atributo, responsável.
+  Isso não é disparado nem depois.
+- Ninguém recebe aviso de "nova conversa" nem de "atribuída a você" por lead importado.
+- **Um minuto depois de criado**, o lead vira um lead comum: o que acontecer de novo dali em diante dispara normalmente
+  (etiqueta posta depois, card movido, cliente escreveu, "card parado há X" contado desde a importação). Antes desse
+  minuto, mensagem do cliente ou do atendente, ou uma ação feita pela API/painel, já o deixa normal na hora.
+- **Distribuição automática da caixa**: funciona normalmente no lead importado (ele ganha responsável, e o card
+  também), mas em silêncio: enquanto ninguém conversou com o lead, essa atribuição não avisa o atendente nem dispara
+  automação ou fluxo de "conversa atribuída". Atribuição feita por uma pessoa, ou depois que o lead conversar, avisa.
+- **Gatilho de data** (aniversário, retorno): contato que chega pela planilha com a data, ou que já existia e teve a
+  data trocada, entra na agenda **valendo do dia seguinte**. A mensagem que cairia no próprio dia da importação não sai
+  (anual: fica para o ano seguinte; data única: não agenda).
+- **Saída de fluxo**: contato que já existia e está num fluxo com condição de saída por atributo sai do fluxo quando a
+  planilha troca esse atributo. Sair não envia nada.
+- O que continua saindo como sempre: webhooks da conta (`conversation_created`, `contact_updated`, etc.) e eventos de
+  conversão do funil (Pixel/GA4/Google Ads), se o funil tiver.
+
+**Como orientar**: para disparar algo para a lista importada, use uma **campanha** (ou um fluxo iniciado de propósito),
+nunca conte com "card criado" ou "conversa criada" da importação.
 
 ## Custom attributes em cards — TRÊS LUGARES POSSÍVEIS
 
@@ -810,7 +852,7 @@ Cada card pode receber atributos custom de 3 origens diferentes. **A escolha do 
 | Checklist reusável de card | custom_attribute em jsonb | **`kanban_config.checklist_templates`** |
 | Automação ao ganhar | custom_attribute | **`funnel.settings.automations`** (Sistema 1) |
 
-## Métricas úteis (via GET /api/v2/kanban/items)
+## Métricas úteis (via GET /api/v1/accounts/{account_id}/kanban_items)
 
 - Tempo médio em cada etapa: `stage_entered_at` vs agora
 - Taxa de conversão: cards em "ganho" vs total criado no período
