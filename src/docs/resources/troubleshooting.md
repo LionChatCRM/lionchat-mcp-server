@@ -347,6 +347,21 @@ reenviar na hora cai na mesma janela e falha de novo.
 Corrigido em 2026-06-09: vCard agora vira anexo `file_type: "contact"` na mensagem (nome +
 telefone extraídos). Em versões antigas a mensagem era descartada.
 
+### "O lead do formulário (ou a compra, ou o agendamento) entra só como contato, sem conversa e sem card" (novo 2026-12-11)
+
+As integrações só salvam o CONTATO. Quem abre a conversa, cria o card e manda a mensagem é a automação ou o fluxo para
+onde a integração aponta. Se esse destino foi desligado, apagado, ficou sem caixa ou (fluxo) sem o gatilho "Webhook
+recebido", o evento continua chegando e nada mais acontece.
+
+- Formulário da Meta: `lionchat_meta_lead_list` traz `routing.status` por formulário (`ok` = abre conversa; `none`,
+  `automation_inactive`, `flow_inactive`, `automation_missing`... = só contato) e `routing.target_name`.
+- Qualquer integração: `lionchat_automation_rules_usages` / `lionchat_flows_usages` dizem quem manda evento para a regra
+  (só enquanto ela funciona como destino).
+- Conserto: religar a regra, ou apontar a integração para outra automação/fluxo ligado (um destino só por evento — os
+  dois juntos são recusados com 422).
+- Antes de desligar ou apagar uma automação/fluxo, consulte `..._usages` e conte à pessoa o que depende dela. Ao
+  desligar fluxo, mande `active: false` no `lionchat_flows_toggle`.
+
 ### "IA parou de responder / erro de OpenAI"
 - Mensagens de erro agora distinguem **sem saldo** (insufficient_quota) de **limite de taxa** (429).
 - A conta pode ter **chaves OpenAI reservas** (fallback automático com cooldown — configurado na
