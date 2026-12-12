@@ -8945,7 +8945,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/macros/{id}/execute",
   "title": "Executar Macro",
-  "description": "Executa uma macro em uma ou mais conversas (job assíncrono; responde 200 sem corpo). Obrigatório: conversation_ids (array). FREIOS (10/09/2026): (1) até 100 conversas por chamada — acima disso 422 'Too many conversations'; (2) a mesma macro na MESMA conversa dentro de 5 s é PULADA em silêncio (as demais conversas da lista seguem) — se todas forem puladas, 422 'executed just now'; lista vazia = 422; (3) 30 execuções por minuto por usuário — acima disso 429. Dentro da macro, send_conversion dispara no máximo 50 conversões por execução. Cada ação que falhar numa conversa fica no log do servidor e não interrompe as outras. Conversa que a pessoa dona da chave não consegue abrir é PULADA em silêncio (a resposta continua 200 e as demais seguem): a macro só age no que a pessoa alcança; ao relatar o resultado, não afirme que agiu em todas sem conferir. Macro que não existe, ou de outra conta, responde 404 sem enfileirar nada.",
+  "description": "Executa uma macro em uma ou mais conversas (job assíncrono; responde 200 sem corpo). Obrigatório: conversation_ids (array). FREIOS (10/09/2026): (1) até 100 conversas por chamada — acima disso 422 'Too many conversations'; (2) a mesma macro na MESMA conversa dentro de 5 s é PULADA em silêncio (as demais conversas da lista seguem) — se todas forem puladas, 422 'executed just now'; lista vazia = 422; (3) 30 execuções por minuto por usuário — acima disso 429. Dentro da macro, send_conversion dispara no máximo 50 conversões por execução. Cada ação que falhar numa conversa fica no log do servidor e não interrompe as outras. Conversa que a pessoa dona da chave não consegue abrir é PULADA em silêncio (a resposta continua 200 e as demais seguem): a macro só age no que a pessoa alcança; ao relatar o resultado, não afirme que agiu em todas sem conferir. Macro que não existe, ou de outra conta, responde 404 sem enfileirar nada. [12/12/2026] Lote com mais de 10 itens e aplicado AOS POUCOS em segundo plano, no ritmo da instalacao (~1 item por segundo), para nao atrasar o atendimento; dois lotes seguidos da mesma conta rodam um depois do outro. Nao repita o pedido enquanto o lote anda.",
   "category": "Macros",
   "params": [
    {
@@ -10545,7 +10545,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/kanban_items/bulk_move_items",
   "title": "Mover em Massa",
-  "description": "Move múltiplos itens para uma etapa. Cria novo operação em massa. Obrigatórios: item_ids, new_stage. Valida unicidade quando aplicável. Retorna o operação em massa criado com ID atribuído. funnel_id tem de ser da conta: fora disso o card fica onde está e o motivo vem em errors.",
+  "description": "Move múltiplos itens para uma etapa. Cria novo operação em massa. Obrigatórios: item_ids, new_stage. Valida unicidade quando aplicável. Retorna o operação em massa criado com ID atribuído. funnel_id tem de ser da conta: fora disso o card fica onde está e o motivo vem em errors. [12/12/2026] Lote com mais de 10 itens e aplicado AOS POUCOS em segundo plano, no ritmo da instalacao (~1 item por segundo), para nao atrasar o atendimento; dois lotes seguidos da mesma conta rodam um depois do outro. Nao repita o pedido enquanto o lote anda.",
   "category": "Operacoes em Massa",
   "params": [
    {
@@ -10570,7 +10570,7 @@
     "description": "ID do funil"
    }
   ],
-  "returns": "operação em massa criado (com novo ID)",
+  "returns": "{ success, moved_count, total_requested, errors }. Ate 10 cards: aplicado na hora, com a contagem real. Mais de 10 cards: { success: true, queued: true, total_requested, moved_count: 0 } — os cards mudam aos poucos em segundo plano (cerca de 1 por segundo); confira relendo os cards depois, e nao repita o pedido.",
   "common_use_cases": [
    "Cadastro inicial de operação em massa",
    "Automação a partir de evento externo",
@@ -10587,7 +10587,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/kanban_items/bulk_assign_agent",
   "title": "Agente em Massa",
-  "description": "Atribui agente a múltiplos itens. Cria novo operação em massa. Obrigatórios: item_ids, agent_id. Valida unicidade quando aplicável. Retorna o operação em massa criado com ID atribuído. Só entra usuário desta conta: id de fora recusa, sem mudar nada.",
+  "description": "Atribui agente a múltiplos itens. Cria novo operação em massa. Obrigatórios: item_ids, agent_id. Valida unicidade quando aplicável. Retorna o operação em massa criado com ID atribuído. Só entra usuário desta conta: id de fora recusa, sem mudar nada. [12/12/2026] Lote com mais de 10 itens e aplicado AOS POUCOS em segundo plano, no ritmo da instalacao (~1 item por segundo), para nao atrasar o atendimento; dois lotes seguidos da mesma conta rodam um depois do outro. Nao repita o pedido enquanto o lote anda.",
   "category": "Operacoes em Massa",
   "params": [
    {
@@ -10612,7 +10612,7 @@
     "description": "replace ou add"
    }
   ],
-  "returns": "operação em massa criado (com novo ID)",
+  "returns": "{ success, assigned_count, total_requested, errors }. Ate 10 cards: aplicado na hora, com a contagem real. Mais de 10 cards: { success: true, queued: true, total_requested, assigned_count: 0 } — os cards mudam aos poucos em segundo plano (cerca de 1 por segundo); confira relendo os cards depois, e nao repita o pedido.",
   "common_use_cases": [
    "Cadastro inicial de operação em massa",
    "Automação a partir de evento externo",
@@ -10629,7 +10629,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/kanban_items/bulk_set_priority",
   "title": "Prioridade em Massa",
-  "description": "Define prioridade de múltiplos itens. Cria novo operação em massa. Obrigatórios: item_ids, priority. Valida unicidade quando aplicável. Retorna o operação em massa criado com ID atribuído.",
+  "description": "Define prioridade de múltiplos itens. Cria novo operação em massa. Obrigatórios: item_ids, priority. Valida unicidade quando aplicável. Retorna o operação em massa criado com ID atribuído. [12/12/2026] Lote com mais de 10 itens e aplicado AOS POUCOS em segundo plano, no ritmo da instalacao (~1 item por segundo), para nao atrasar o atendimento; dois lotes seguidos da mesma conta rodam um depois do outro. Nao repita o pedido enquanto o lote anda.",
   "category": "Operacoes em Massa",
   "params": [
    {
@@ -10647,7 +10647,7 @@
     "description": "high/medium/low/urgent/none"
    }
   ],
-  "returns": "operação em massa criado (com novo ID)",
+  "returns": "{ success, updated_count, total_requested, errors }. Ate 10 cards: aplicado na hora, com a contagem real. Mais de 10 cards: { success: true, queued: true, total_requested, updated_count: 0 } — os cards mudam aos poucos em segundo plano (cerca de 1 por segundo); confira relendo os cards depois, e nao repita o pedido.",
   "common_use_cases": [
    "Cadastro inicial de operação em massa",
    "Automação a partir de evento externo",
@@ -12328,7 +12328,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/bulk_actions",
   "title": "Acoes em Massa",
-  "description": "Executa acao em massa em CONVERSAS ou CONTATOS (roda em segundo plano: responde 200 e aplica depois). Obrigatorios: type e ids. ATENCAO ao `type`: escreva no SINGULAR com inicial maiuscula (Conversation / Contact) — o PLURAL e RECUSADO com 422. Teto de 300 ids por chamada. Esta e a acao de CONVERSAS e CONTATOS; card do Kanban tem ferramentas proprias (lionchat_kanban_bulk_create / _create_1 / _create_2). Em type Conversation, fields.assignee_id, fields.team_id e fields.inbox_id têm de ser da conta: fora disso responde 422 'Invalid <campo>' e nada é aplicado. Para tirar responsável ou time, mande null ou 0; a caixa não aceita vazio.",
+  "description": "Executa acao em massa em CONVERSAS ou CONTATOS (roda em segundo plano: responde 200 e aplica depois). Obrigatorios: type e ids. ATENCAO ao `type`: escreva no SINGULAR com inicial maiuscula (Conversation / Contact) — o PLURAL e RECUSADO com 422. Teto de 300 ids por chamada. Esta e a acao de CONVERSAS e CONTATOS; card do Kanban tem ferramentas proprias (lionchat_kanban_bulk_create / _create_1 / _create_2). Em type Conversation, fields.assignee_id, fields.team_id e fields.inbox_id têm de ser da conta: fora disso responde 422 'Invalid <campo>' e nada é aplicado. Para tirar responsável ou time, mande null ou 0; a caixa não aceita vazio. [12/12/2026] Lote com mais de 10 itens e aplicado AOS POUCOS em segundo plano, no ritmo da instalacao (~1 item por segundo), para nao atrasar o atendimento; dois lotes seguidos da mesma conta rodam um depois do outro. Nao repita o pedido enquanto o lote anda.",
   "category": "Operacoes em Massa",
   "params": [
    {
@@ -12395,7 +12395,7 @@
     "description": "SO com type=Contact + select_all=true: nomes de etiqueta (\"marcado com\") que definem o conjunto alvo, no lugar de `query`."
    }
   ],
-  "returns": "200 SEM CORPO — nao ha ID de operacao para acompanhar. A acao e enfileirada e aplicada em segundo plano, entao 200 significa \"aceito\", nao \"feito\". 422 quando o `type` nao e Conversation/Contact ou quando `ids` passa de 300.",
+  "returns": "200 com { batch_id, queued, total } para type=Conversation: queued=false = ate 10 conversas, aplicadas na hora; queued=true = mais de 10, o lote entrou na fila da conta e anda em fatias de 10 (300 conversas levam cerca de 5 minutos). Nao ha endpoint para acompanhar: confira o resultado relendo as conversas depois. type=Contact responde 200 sem corpo e segue a mesma regra de fatias.",
   "common_use_cases": [
    "Cadastro inicial de operação em massa",
    "Automação a partir de evento externo",
