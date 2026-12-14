@@ -39241,6 +39241,104 @@
   ]
  },
  {
+  "id": "lionchat_reports_sent_messages_by_template",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/reports/sent_messages_by_template",
+  "title": "Mensagens por Modelo do WhatsApp Oficial (enviados, entregues, lidos, falharam)",
+  "description": "Visao \"Por modelo\" do bloco \"Mensagens enviadas\" da aba Conversas: uma linha por NOME + IDIOMA do modelo do WhatsApp oficial, com sent (saiu; falhadas fora), delivered (entregue ou lida), read (lida) e failed (falhou), e a category mais recente. Mesma regra de modelo de lionchat_reports_sent_messages (a soma de sent bate com a coluna de modelos dela no mesmo periodo). Responde \"quantas vezes o modelo X foi disparado\". Modelo APROVADO na Meta que nao saiu aparece zerado (so sem report_scope). read depende do contato (quem desligou a confirmacao de leitura nunca aparece como lido). Periodo maximo: 93 dias (acima: 422 com o motivo; para um ano, peca trimestre a trimestre). Ordenado por enviados. So para quem ve relatorio.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Inicio do periodo: segundos Unix, ISO 8601 ou data (YYYY-MM-DD, dia inteiro no fuso da conta)"
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Fim do periodo (mesmos formatos de since). Maximo 93 dias depois de since"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
+  "returns": "{ max_days: 93, templates: [{ name, language, category, sent, delivered, read, failed }] }",
+  "common_use_cases": [
+   "Saber quantas vezes cada modelo foi disparado no periodo",
+   "Comparar entregues e lidos por modelo",
+   "Achar o modelo com mais falhas"
+  ],
+  "related_tools": [
+   "lionchat_reports_sent_messages",
+   "lionchat_inboxes_whatsapp_templates_list",
+   "lionchat_campaigns_statistics"
+  ]
+ },
+ {
+  "id": "lionchat_reports_conversation_starters",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/reports/conversation_starters",
+  "title": "Conversas Criadas: Quem Comecou (cliente x nos)",
+  "description": "Bloco \"Conversas criadas: quem comecou\" da aba Conversas: separa as conversas CRIADAS no periodo pela primeira mensagem ESCRITA e publica (nota interna e ligacao nao contam). Categorias: contact (o cliente comecou), campaign, ai, agent (inclui a mensagem digitada no celular da empresa) e automatic (fluxo, automacao, integracao, resposta automatica a formulario) = \"nos comecamos\"; import (importacao de planilha ou de historico) e no_message (sem mensagem escrita, ex. so ligacao). Mesma base e mesmo agrupamento do numero \"Conversas\" (lionchat_reports_list_5 com conversations_count): o total bate com ele. Toda categoria vem, zerada se for o caso. Periodo maximo: 400 dias. So para quem ve relatorio.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Inicio do periodo: segundos Unix, ISO 8601 ou data (YYYY-MM-DD, dia inteiro no fuso da conta)"
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Fim do periodo (mesmos formatos de since). Maximo 400 dias depois de since"
+   },
+   {
+    "name": "group_by",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Agrupamento da serie: day (padrao), week, month, year ou hour. Use o mesmo do grafico de Conversas para comparar ponto a ponto"
+   },
+   {
+    "name": "timezone_offset",
+    "type": "number",
+    "location": "query",
+    "required": false,
+    "description": "Diferenca do fuso em horas (ex. -3 para Brasilia). Sem ele vale o fuso da conta"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
+  "returns": "{ group_by, timezone, categories: [contact, campaign, ai, agent, automatic, import, no_message], series: [{ timestamp (segundos), counts: { <categoria>: n }, total }], totals: { <categoria>: n }, total }",
+  "common_use_cases": [
+   "Saber quantas conversas o cliente comecou e quantas a empresa comecou",
+   "Ver quanto das conversas novas veio de campanha, IA, atendente ou automacao",
+   "Acompanhar dia a dia ou mes a mes quem abre as conversas"
+  ],
+  "related_tools": [
+   "lionchat_reports_list_5",
+   "lionchat_reports_summary",
+   "lionchat_reports_drilldown"
+  ]
+ },
+ {
   "id": "lionchat_absence_notices_list",
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/absence_notices",

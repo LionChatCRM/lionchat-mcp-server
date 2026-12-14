@@ -23,7 +23,7 @@ O mesmo filtro do botão "Filtros" das telas de relatório. Parâmetro `report_s
 canal), `lionchat_reports_list_16`/`_17` (ao vivo), CSAT (`lionchat_csat_list/metrics/download`), SLA
 (`lionchat_sla_list_1/metrics/download`), Kanban (`lionchat_kanban_items_list_3` e `_shared_sales`), Origem
 (`lionchat_lead_origin_reports`), Agendamentos (`lionchat_booking_reports`), Jornada (`lionchat_journey_funnel_reports`)
-e `lionchat_reports_sent_messages`.
+`lionchat_reports_sent_messages`, `lionchat_reports_sent_messages_by_template` e `lionchat_reports_conversation_starters`.
 
 Condição: `{attribute_key, filter_operator, values, custom_attribute_type, query_operator}`. "e" liga mais forte que
 "ou" e o `query_operator` fica na condição ANTERIOR (formato do painel). Teto: 20 condições.
