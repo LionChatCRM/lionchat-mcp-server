@@ -39239,5 +39239,224 @@
    "lionchat_reports_list_5",
    "lionchat_inboxes_health"
   ]
+ },
+ {
+  "id": "lionchat_absence_notices_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/absence_notices",
+  "title": "Listar avisos programados (ferias)",
+  "description": "Avisos programados da conta (Configuracoes > Conta > Avisos programados): mensagem enviada sozinha num periodo, como ferias coletivas ou feriado prolongado. SO ADMINISTRADOR. Devolve `payload` com os ainda nao encerrados e os encerrados ha ate 30 dias. Cada item: id, name, message, starts_at/ends_at (com fuso), starts_at_local/ends_at_local (AAAA-MM-DDTHH:MM no fuso da conta), timezone, all_inboxes, inbox_ids, send_on_new, send_on_reopened, send_on_ongoing, status (scheduled = agendado, active = valendo agora, ended = encerrado).",
+  "category": "Conta",
+  "params": [],
+  "returns": "{ payload: [aviso] }",
+  "common_use_cases": [
+   "Conferir se ja existe aviso de ferias antes de criar outro",
+   "Ver se o aviso esta valendo agora"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_create",
+   "lionchat_absence_notices_update",
+   "lionchat_absence_notices_destroy",
+   "lionchat_inboxes_list"
+  ]
+ },
+ {
+  "id": "lionchat_absence_notices_create",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/absence_notices",
+  "title": "Criar aviso programado (ferias)",
+  "description": "Cria um aviso programado: entre starts_at e ends_at, nas caixas escolhidas, o cliente que escreve recebe `message`. Liga e desliga sozinho na hora marcada, sem mexer no Horario Comercial. SO ADMINISTRADOR. MUDANCA DE CONFIG — confirme com o usuario o periodo, o texto e as caixas antes. Regras de envio: no maximo UMA vez por dia em cada conversa (fuso da conta); enquanto o aviso vale na caixa, a saudacao e a mensagem de ausencia dela NAO saem; nao envia com o Agente de IA atendendo a conversa, em grupo/canal de WhatsApp, campanha, ligacao, comentario do Instagram, nota privada, nem se um atendente respondeu nos ultimos 5 minutos. Dois avisos que se cruzam no tempo na mesma caixa = 422 com o motivo ('Ja existe um aviso neste periodo para a caixa X'). Os fluxos que comecam em conversa nova CONTINUAM rodando: se o cliente nao quiser o menu do fluxo nas ferias, desligue o fluxo com lionchat_flows_toggle e religue na volta.",
+  "category": "Conta",
+  "params": [
+   {
+    "name": "name",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Nome do aviso, so para achar na lista (ex.: 'Ferias coletivas 2026'). Ate 100 caracteres."
+   },
+   {
+    "name": "starts_at",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Inicio, data e hora SEM fuso no formato AAAA-MM-DDTHH:MM (ex.: '2026-12-16T08:00'). O servidor le no FUSO DA CONTA. Valor com fuso explicito e respeitado. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "ends_at",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Fim, mesmo formato do inicio. Precisa ser depois do inicio, senao 422. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "message",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Texto que o cliente recebe (ate 4096 caracteres)."
+   },
+   {
+    "name": "all_inboxes",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Vale para todas as caixas da conta, inclusive as criadas depois (padrao true). Com true, inbox_ids e ignorado."
+   },
+   {
+    "name": "inbox_ids",
+    "type": "array",
+    "location": "body",
+    "required": false,
+    "description": "IDs das caixas em que vale. Mandar inbox_ids SEM all_inboxes ja grava SO essas caixas (all_inboxes vira false). So caixas DESTA conta (caixa de outra conta = 422). Sem caixa e sem all_inboxes = 422."
+   },
+   {
+    "name": "send_on_new",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa NOVA (nenhuma mensagem antes; conversa aberta pela equipe nao conta como nova). Padrao true."
+   },
+   {
+    "name": "send_on_reopened",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa encerrada ou pendente que REABRE com a mensagem do cliente. Padrao true."
+   },
+   {
+    "name": "send_on_ongoing",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa que JA estava aberta. Padrao true. Pelo menos um dos tres momentos tem de ser true, senao 422."
+   }
+  ],
+  "returns": "Aviso criado (201).",
+  "common_use_cases": [
+   "Programar o aviso de ferias coletivas de dezembro",
+   "Avisar feriado prolongado so na caixa do WhatsApp"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_list",
+   "lionchat_absence_notices_update",
+   "lionchat_inboxes_list",
+   "lionchat_flows_toggle"
+  ],
+  "body_wrapper": "absence_notice"
+ },
+ {
+  "id": "lionchat_absence_notices_update",
+  "method": "PATCH",
+  "path": "/api/v1/accounts/{account_id}/absence_notices/{id}",
+  "title": "Editar aviso programado (ferias)",
+  "description": "Edita um aviso programado. SO ADMINISTRADOR. Mande so os campos que mudam; as mesmas regras do criar valem (fim depois do inicio, caixas da conta, ao menos um momento, sem cruzar com outro aviso na mesma caixa). Para manter a hora, reenvie starts_at_local/ends_at_local da lista. Regras de envio: no maximo UMA vez por dia em cada conversa (fuso da conta); enquanto o aviso vale na caixa, a saudacao e a mensagem de ausencia dela NAO saem; nao envia com o Agente de IA atendendo a conversa, em grupo/canal de WhatsApp, campanha, ligacao, comentario do Instagram, nota privada, nem se um atendente respondeu nos ultimos 5 minutos. Dois avisos que se cruzam no tempo na mesma caixa = 422 com o motivo ('Ja existe um aviso neste periodo para a caixa X'). Os fluxos que comecam em conversa nova CONTINUAM rodando: se o cliente nao quiser o menu do fluxo nas ferias, desligue o fluxo com lionchat_flows_toggle e religue na volta.",
+  "category": "Conta",
+  "params": [
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do aviso (de lionchat_absence_notices_list)"
+   },
+   {
+    "name": "name",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Nome do aviso, so para achar na lista (ex.: 'Ferias coletivas 2026'). Ate 100 caracteres."
+   },
+   {
+    "name": "starts_at",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Inicio, data e hora SEM fuso no formato AAAA-MM-DDTHH:MM (ex.: '2026-12-16T08:00'). O servidor le no FUSO DA CONTA. Valor com fuso explicito e respeitado. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "ends_at",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Fim, mesmo formato do inicio. Precisa ser depois do inicio, senao 422. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "message",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Texto que o cliente recebe (ate 4096 caracteres)."
+   },
+   {
+    "name": "all_inboxes",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Vale para todas as caixas da conta, inclusive as criadas depois (padrao true). Com true, inbox_ids e ignorado."
+   },
+   {
+    "name": "inbox_ids",
+    "type": "array",
+    "location": "body",
+    "required": false,
+    "description": "IDs das caixas em que vale. Mandar inbox_ids SEM all_inboxes ja grava SO essas caixas (all_inboxes vira false). So caixas DESTA conta (caixa de outra conta = 422). Sem caixa e sem all_inboxes = 422."
+   },
+   {
+    "name": "send_on_new",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa NOVA (nenhuma mensagem antes; conversa aberta pela equipe nao conta como nova). Padrao true."
+   },
+   {
+    "name": "send_on_reopened",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa encerrada ou pendente que REABRE com a mensagem do cliente. Padrao true."
+   },
+   {
+    "name": "send_on_ongoing",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa que JA estava aberta. Padrao true. Pelo menos um dos tres momentos tem de ser true, senao 422."
+   }
+  ],
+  "returns": "Aviso atualizado.",
+  "common_use_cases": [
+   "Estender a data de volta das ferias",
+   "Trocar o texto do aviso"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_list",
+   "lionchat_absence_notices_destroy"
+  ],
+  "body_wrapper": "absence_notice"
+ },
+ {
+  "id": "lionchat_absence_notices_destroy",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/absence_notices/{id}",
+  "title": "Excluir aviso programado (ferias)",
+  "description": "Exclui um aviso programado; ele deixa de ser enviado na hora. SO ADMINISTRADOR. Confirme com o usuario antes.",
+  "category": "Conta",
+  "params": [
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do aviso (de lionchat_absence_notices_list)"
+   }
+  ],
+  "returns": "200 sem corpo.",
+  "common_use_cases": [
+   "Cancelar um aviso cadastrado por engano"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_list"
+  ]
  }
 ]
