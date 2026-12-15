@@ -265,10 +265,14 @@ Ou para listas grandes (cursors):
 {
   "payload": [
     { "attribute_key": "status", "filter_operator": "equal_to", "values": ["open"] },
-    { "attribute_key": "labels", "filter_operator": "includes", "values": ["urgente"] }
+    { "attribute_key": "labels", "filter_operator": "equal_to", "values": ["urgente"] }
   ]
 }
 ```
+
+`status` e `priority` vao pelo NOME (`open`, `resolved`, `pending`, `snoozed`, `muted`, `all`; `low`, `medium`, `high`,
+`urgent`). O numero do banco tambem e aceito (status 0-4, priority 0-3), mas prefira o nome. Valor que nao existe responde
+422 dizendo o campo (14/12/2026).
 
 ### Operadores aceitos
 

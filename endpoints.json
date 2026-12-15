@@ -713,7 +713,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/contacts/filter",
   "title": "Filtrar Contatos",
-  "description": "Filtra contatos com condicoes avancadas (payload de condicoes). 15/pagina.\n\nCHAVES FILTRAVEIS: name, email, identifier (equal_to/not_equal_to/contains/does_not_contain — match parcial case-insensitive); phone_number (+starts_with); country_code, city, company_name (Empresa), job_title (Cargo) [company = campo antigo, nunca casa]; cpf, cnpj, rg, profession (cadastral; cpf/cnpj/rg aceitam is_present/is_not_present); labels; created_at, last_activity_at (is_greater_than/is_less_than/days_before); blocked (equal_to true/false); QUALQUER outra chave = atributo personalizado do contato.\n\nREGISTROS VINCULADOS (acha o contato pelo que aconteceu com ele): attribute_key 'conversation_search' (conversa vinculada: conversation_status/conversation_labels/conversation_inbox_id), condicoes com custom_attribute_type 'conversation_attribute' (atributo da conversa vinculada) e attribute_key 'kanban_card' (card vinculado: card_funnel_id/card_stage/card_priority/card_status). Combinaveis com E/OU. [2026-10-16] Campo PERSONALIZADO da EMPRESA do contato: condicao com custom_attribute_type 'company_attribute' (ex.: {attribute_key:'segmento', filter_operator:'equal_to', values:['Varejo'], custom_attribute_type:'company_attribute'}); operadores pelo tipo (texto: igual/diferente/contains/does_not_contain/preenchido; numero/data/hora: + is_greater_than/is_less_than); negativo inclui contato sem empresa; modulo Empresas desligado = ninguem; chave que nao e atributo de empresa = 422. So atributo personalizado (o cadastro da empresa nao filtra aqui).\n\nCada condicao: {attribute_key, filter_operator, values[], query_operator:'and'|'or', custom_attribute_type?}. Operador fora da lista da chave = 422. [2026-07-25] Nova chave id (id interno do contato, equal_to/not_equal_to) — serve pra exportar/checar UM contato especifico. NOTA 18/08: data FIXA com is_greater_than/is_less_than corta o dia no FUSO DA CONTA (padrao America/Sao_Paulo), nao mais em UTC — mesmo criterio das datas relativas.\n\nTELEFONE COM E SEM O 9 (desde 05/09/2026): phone_number com equal_to/not_equal_to casa as DUAS formas do celular brasileiro (mande +5541999887766 ou +554199887766 — acham a mesma ficha; not_equal_to exclui as duas). Valor formatado ('(41) 99988-7766') tambem casa. Telefone fixo, estrangeiro ou trecho segue exato. ATENCAO: 'Selecionar todos' + excluir sobre um filtro de telefone apaga as 2 fichas da mesma pessoa (decisao do dono, 05/09).",
+  "description": "Filtra contatos com condicoes avancadas (payload de condicoes). 15/pagina.\n\nCHAVES FILTRAVEIS: name, email, identifier (equal_to/not_equal_to/contains/does_not_contain — match parcial case-insensitive); phone_number (+starts_with); country_code, city, company_name (Empresa), job_title (Cargo) [company = campo antigo, nunca casa]; cpf, cnpj, rg, profession (cadastral; cpf/cnpj/rg aceitam is_present/is_not_present); labels; created_at, last_activity_at (is_greater_than/is_less_than/days_before); blocked (equal_to true/false); QUALQUER outra chave = atributo personalizado do contato.\n\nREGISTROS VINCULADOS (acha o contato pelo que aconteceu com ele): attribute_key 'conversation_search' (conversa vinculada: conversation_status/conversation_labels/conversation_inbox_id), condicoes com custom_attribute_type 'conversation_attribute' (atributo da conversa vinculada) e attribute_key 'kanban_card' (card vinculado: card_funnel_id/card_stage/card_priority/card_status). Combinaveis com E/OU. [2026-10-16] Campo PERSONALIZADO da EMPRESA do contato: condicao com custom_attribute_type 'company_attribute' (ex.: {attribute_key:'segmento', filter_operator:'equal_to', values:['Varejo'], custom_attribute_type:'company_attribute'}); operadores pelo tipo (texto: igual/diferente/contains/does_not_contain/preenchido; numero/data/hora: + is_greater_than/is_less_than); negativo inclui contato sem empresa; modulo Empresas desligado = ninguem; chave que nao e atributo de empresa = 422. So atributo personalizado (o cadastro da empresa nao filtra aqui).\n\nCada condicao: {attribute_key, filter_operator, values[], query_operator:'and'|'or', custom_attribute_type?}. Operador fora da lista da chave = 422. [2026-07-25] Nova chave id (id interno do contato, equal_to/not_equal_to) — serve pra exportar/checar UM contato especifico. NOTA 18/08: data FIXA com is_greater_than/is_less_than corta o dia no FUSO DA CONTA (padrao America/Sao_Paulo), nao mais em UTC — mesmo criterio das datas relativas.\n\nTELEFONE COM E SEM O 9 (desde 05/09/2026): phone_number com equal_to/not_equal_to casa as DUAS formas do celular brasileiro (mande +5541999887766 ou +554199887766 — acham a mesma ficha; not_equal_to exclui as duas). Valor formatado ('(41) 99988-7766') tambem casa. Telefone fixo, estrangeiro ou trecho segue exato. ATENCAO: 'Selecionar todos' + excluir sobre um filtro de telefone apaga as 2 fichas da mesma pessoa (decisao do dono, 05/09). [14/12/2026] conversation_status aceita o nome (open, resolved, pending, snoozed, muted, all) ou o numero do banco (0 a 4); valor inexistente = 422.",
   "category": "Contatos",
   "params": [
    {
@@ -1499,7 +1499,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/conversations/filter",
   "title": "Filtrar Conversas",
-  "description": "Filtra conversas com condicoes avancadas (payload de condicoes, mesmas da tela). Ordenacao fixa last_activity_at DESC, 25/pagina.\n\nCHAVES FILTRAVEIS (attribute_key -> operadores): status, chat_type, priority (equal_to/not_equal_to); assignee_id, inbox_id, team_id, campaign_id, captain_assistant_id, labels (equal_to/not_equal_to/is_present/is_not_present); display_id (equal_to/not_equal_to/contains/does_not_contain); created_at, last_activity_at (is_greater_than/is_less_than/days_before — valor de data); browser_language, conversation_language, referer, mail_subject; card_funnel_stage (conversa POR CARD do Kanban — valor 'funnel:<id>' ou 'stage:<id>:<chave_etapa>'); origin_paid (25/10/2026, equal_to/not_equal_to — 'veio de anuncio pago?': valores paid, not_paid, unknown, unclassified; paid = clique no anuncio OU formulario do anuncio; not_equal_to paid inclui a conversa sem origem); QUALQUER outra chave = atributo personalizado (use custom_attribute_type na condicao: 'conversation_attribute' ou 'contact_attribute'). 'contact_attribute' le a FICHA DO CONTATO da conversa (funciona desde 24/09/2026 — antes era ignorado): e o jeito de achar lead de formulario da Meta por meta_lead_form_name/meta_lead_ad_name/origin_first_*, que so existem no contato. A chave precisa de atributo DE CONTATO cadastrado. 'company_attribute' (atributo de EMPRESA) NAO vale aqui: 422 (desde 2026-10-16) — filtre contatos com lionchat_contacts_filter.\n\nCada condicao: {attribute_key, filter_operator, values[], query_operator:'and'|'or', custom_attribute_type?}. Operador fora da lista da chave = 422 'Operador invalido' (ex: labels NAO aceita 'includes' — use equal_to). [2026-07-25] O operador contains em display_id agora funciona de verdade (busca por trecho do numero da conversa; antes dava erro de banco). NOTA 18/08: data FIXA com is_greater_than/is_less_than corta o dia no FUSO DA CONTA (padrao America/Sao_Paulo), nao mais em UTC — mesmo criterio das datas relativas. [27/10/2026] assignee_id aceita o valor 'current_user' (= quem esta perguntando); texto em assignee_id que nao seja numero nem 'current_user' = 422.",
+  "description": "Filtra conversas com condicoes avancadas (payload de condicoes, mesmas da tela). Ordenacao fixa last_activity_at DESC, 25/pagina.\n\nCHAVES FILTRAVEIS (attribute_key -> operadores): status, chat_type, priority (equal_to/not_equal_to); assignee_id, inbox_id, team_id, campaign_id, captain_assistant_id, labels (equal_to/not_equal_to/is_present/is_not_present); display_id (equal_to/not_equal_to/contains/does_not_contain); created_at, last_activity_at (is_greater_than/is_less_than/days_before — valor de data); browser_language, conversation_language, referer, mail_subject; card_funnel_stage (conversa POR CARD do Kanban — valor 'funnel:<id>' ou 'stage:<id>:<chave_etapa>'); origin_paid (25/10/2026, equal_to/not_equal_to — 'veio de anuncio pago?': valores paid, not_paid, unknown, unclassified; paid = clique no anuncio OU formulario do anuncio; not_equal_to paid inclui a conversa sem origem); QUALQUER outra chave = atributo personalizado (use custom_attribute_type na condicao: 'conversation_attribute' ou 'contact_attribute'). 'contact_attribute' le a FICHA DO CONTATO da conversa (funciona desde 24/09/2026 — antes era ignorado): e o jeito de achar lead de formulario da Meta por meta_lead_form_name/meta_lead_ad_name/origin_first_*, que so existem no contato. A chave precisa de atributo DE CONTATO cadastrado. 'company_attribute' (atributo de EMPRESA) NAO vale aqui: 422 (desde 2026-10-16) — filtre contatos com lionchat_contacts_filter.\n\nCada condicao: {attribute_key, filter_operator, values[], query_operator:'and'|'or', custom_attribute_type?}. Operador fora da lista da chave = 422 'Operador invalido' (ex: labels NAO aceita 'includes' — use equal_to). [2026-07-25] O operador contains em display_id agora funciona de verdade (busca por trecho do numero da conversa; antes dava erro de banco). NOTA 18/08: data FIXA com is_greater_than/is_less_than corta o dia no FUSO DA CONTA (padrao America/Sao_Paulo), nao mais em UTC — mesmo criterio das datas relativas. [27/10/2026] assignee_id aceita o valor 'current_user' (= quem esta perguntando); texto em assignee_id que nao seja numero nem 'current_user' = 422. [14/12/2026] status e priority aceitam o NOME (open, resolved, pending, snoozed, muted; low, medium, high, urgent) ou o NUMERO do banco (status: 0=open 1=resolved 2=pending 3=snoozed 4=muted; priority: 0=low 1=medium 2=high 3=urgent), inclusive como texto ('1'). Valor que nao existe = 422 dizendo o campo (antes o numero dava erro 500 e nome desconhecido devolvia lista vazia sem aviso). Prefira o nome.",
   "category": "Conversas",
   "params": [
    {
@@ -2360,7 +2360,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages/{id}/retry",
   "title": "Reenviar Mensagem",
-  "description": "[POST] Reenvia uma mensagem que falhou. Obrigatorios: conversation_id, id. [2026-07-24] Motor unico de reenvio: limpeza cirurgica de content_attributes (preserva vinculos de flow/automacao/comentario IG) + trava anti-duplicata por mensagem. Pra reenviar TODAS as falhadas de uma caixa de uma vez, use lionchat_inboxes_failed_messages_bulk_retry. [2026-07-25] Mensagem cancelada ou excluida NAO reenvia — a chamada responde 422 com o motivo. Pra cancelar de vez o reenvio, use lionchat_conversations_messages_cancel_retry. [2026-11-09] Mensagem que JA saiu pela conexao hibrida da caixa oficial (inteira, ou so parte dos anexos) NAO reenvia: responde 422 dizendo que reenviar duplicaria — oriente o usuario a mandar uma mensagem nova. Mensagem pedida pela hibrida que saiu pela API oficial e foi recusada depois continua reenviavel.",
+  "description": "[POST] Reenvia uma mensagem que falhou. Obrigatorios: conversation_id, id. [2026-07-24] Motor unico de reenvio: limpeza cirurgica de content_attributes (preserva vinculos de flow/automacao/comentario IG) + trava anti-duplicata por mensagem. Pra reenviar TODAS as falhadas de uma caixa de uma vez, use lionchat_inboxes_failed_messages_bulk_retry. [2026-07-25] Mensagem cancelada ou excluida NAO reenvia — a chamada responde 422 com o motivo. Pra cancelar de vez o reenvio, use lionchat_conversations_messages_cancel_retry. [2026-11-09] Mensagem que JA saiu pela conexao hibrida da caixa oficial (inteira, ou so parte dos anexos) NAO reenvia: responde 422 dizendo que reenviar duplicaria — oriente o usuario a mandar uma mensagem nova. Mensagem pedida pela hibrida que saiu pela API oficial e foi recusada depois continua reenviavel. [14/12/2026] WhatsApp QR Code: mensagem cujo envio estourou o tempo pode ter saido mesmo assim. Enquanto o sistema confere com o WhatsApp (ate ~15 min para texto, ~30 min para midia), o reenvio responde 422 com error explicando e o campo send_check: {until} (ate quando a conferencia vai). NAO insista: depois da conferencia a mensagem vira enviada (se chegou) ou volta a ficar reenviavel. Se outro reenvio da mesma mensagem ja estiver em andamento, tambem 422 (retry_locked). O reenvio nunca manda em dobro.",
   "category": "Mensagens",
   "params": [
    {
@@ -39238,6 +39238,323 @@
    "lionchat_reports_summary",
    "lionchat_reports_list_5",
    "lionchat_inboxes_health"
+  ]
+ },
+ {
+  "id": "lionchat_reports_sent_messages_by_template",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/reports/sent_messages_by_template",
+  "title": "Mensagens por Modelo do WhatsApp Oficial (enviados, entregues, lidos, falharam)",
+  "description": "Visao \"Por modelo\" do bloco \"Mensagens enviadas\" da aba Conversas: uma linha por NOME + IDIOMA do modelo do WhatsApp oficial, com sent (saiu; falhadas fora), delivered (entregue ou lida), read (lida) e failed (falhou), e a category mais recente. Mesma regra de modelo de lionchat_reports_sent_messages (a soma de sent bate com a coluna de modelos dela no mesmo periodo). Responde \"quantas vezes o modelo X foi disparado\". Modelo APROVADO na Meta que nao saiu aparece zerado (so sem report_scope). read depende do contato (quem desligou a confirmacao de leitura nunca aparece como lido). Periodo maximo: 93 dias (acima: 422 com o motivo; para um ano, peca trimestre a trimestre). Ordenado por enviados. So para quem ve relatorio.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Inicio do periodo: segundos Unix, ISO 8601 ou data (YYYY-MM-DD, dia inteiro no fuso da conta)"
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Fim do periodo (mesmos formatos de since). Maximo 93 dias depois de since"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
+  "returns": "{ max_days: 93, templates: [{ name, language, category, sent, delivered, read, failed }] }",
+  "common_use_cases": [
+   "Saber quantas vezes cada modelo foi disparado no periodo",
+   "Comparar entregues e lidos por modelo",
+   "Achar o modelo com mais falhas"
+  ],
+  "related_tools": [
+   "lionchat_reports_sent_messages",
+   "lionchat_inboxes_whatsapp_templates_list",
+   "lionchat_campaigns_statistics"
+  ]
+ },
+ {
+  "id": "lionchat_reports_conversation_starters",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/reports/conversation_starters",
+  "title": "Conversas Criadas: Quem Comecou (cliente x nos)",
+  "description": "Bloco \"Conversas criadas: quem comecou\" da aba Conversas: separa as conversas CRIADAS no periodo pela primeira mensagem ESCRITA e publica (nota interna e ligacao nao contam). Categorias: contact (o cliente comecou), campaign, ai, agent (inclui a mensagem digitada no celular da empresa) e automatic (fluxo, automacao, integracao, resposta automatica a formulario) = \"nos comecamos\"; import (importacao de planilha ou de historico) e no_message (sem mensagem escrita, ex. so ligacao). Mesma base e mesmo agrupamento do numero \"Conversas\" (lionchat_reports_list_5 com conversations_count): o total bate com ele. Toda categoria vem, zerada se for o caso. Periodo maximo: 400 dias. So para quem ve relatorio.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Inicio do periodo: segundos Unix, ISO 8601 ou data (YYYY-MM-DD, dia inteiro no fuso da conta)"
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Fim do periodo (mesmos formatos de since). Maximo 400 dias depois de since"
+   },
+   {
+    "name": "group_by",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Agrupamento da serie: day (padrao), week, month, year ou hour. Use o mesmo do grafico de Conversas para comparar ponto a ponto"
+   },
+   {
+    "name": "timezone_offset",
+    "type": "number",
+    "location": "query",
+    "required": false,
+    "description": "Diferenca do fuso em horas (ex. -3 para Brasilia). Sem ele vale o fuso da conta"
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
+   }
+  ],
+  "returns": "{ group_by, timezone, categories: [contact, campaign, ai, agent, automatic, import, no_message], series: [{ timestamp (segundos), counts: { <categoria>: n }, total }], totals: { <categoria>: n }, total }",
+  "common_use_cases": [
+   "Saber quantas conversas o cliente comecou e quantas a empresa comecou",
+   "Ver quanto das conversas novas veio de campanha, IA, atendente ou automacao",
+   "Acompanhar dia a dia ou mes a mes quem abre as conversas"
+  ],
+  "related_tools": [
+   "lionchat_reports_list_5",
+   "lionchat_reports_summary",
+   "lionchat_reports_drilldown"
+  ]
+ },
+ {
+  "id": "lionchat_absence_notices_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/absence_notices",
+  "title": "Listar avisos programados (ferias)",
+  "description": "Avisos programados da conta (Configuracoes > Conta > Avisos programados): mensagem enviada sozinha num periodo, como ferias coletivas ou feriado prolongado. SO ADMINISTRADOR. Devolve `payload` com os ainda nao encerrados e os encerrados ha ate 30 dias. Cada item: id, name, message, starts_at/ends_at (com fuso), starts_at_local/ends_at_local (AAAA-MM-DDTHH:MM no fuso da conta), timezone, all_inboxes, inbox_ids, send_on_new, send_on_reopened, send_on_ongoing, status (scheduled = agendado, active = valendo agora, ended = encerrado).",
+  "category": "Conta",
+  "params": [],
+  "returns": "{ payload: [aviso] }",
+  "common_use_cases": [
+   "Conferir se ja existe aviso de ferias antes de criar outro",
+   "Ver se o aviso esta valendo agora"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_create",
+   "lionchat_absence_notices_update",
+   "lionchat_absence_notices_destroy",
+   "lionchat_inboxes_list"
+  ]
+ },
+ {
+  "id": "lionchat_absence_notices_create",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/absence_notices",
+  "title": "Criar aviso programado (ferias)",
+  "description": "Cria um aviso programado: entre starts_at e ends_at, nas caixas escolhidas, o cliente que escreve recebe `message`. Liga e desliga sozinho na hora marcada, sem mexer no Horario Comercial. SO ADMINISTRADOR. MUDANCA DE CONFIG — confirme com o usuario o periodo, o texto e as caixas antes. Regras de envio: no maximo UMA vez por dia em cada conversa (fuso da conta); enquanto o aviso vale na caixa, a saudacao e a mensagem de ausencia dela NAO saem; nao envia com o Agente de IA atendendo a conversa, em grupo/canal de WhatsApp, campanha, ligacao, comentario do Instagram, nota privada, nem se um atendente respondeu nos ultimos 5 minutos. Dois avisos que se cruzam no tempo na mesma caixa = 422 com o motivo ('Ja existe um aviso neste periodo para a caixa X'). Os fluxos que comecam em conversa nova CONTINUAM rodando: se o cliente nao quiser o menu do fluxo nas ferias, desligue o fluxo com lionchat_flows_toggle e religue na volta.",
+  "category": "Conta",
+  "params": [
+   {
+    "name": "name",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Nome do aviso, so para achar na lista (ex.: 'Ferias coletivas 2026'). Ate 100 caracteres."
+   },
+   {
+    "name": "starts_at",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Inicio, data e hora SEM fuso no formato AAAA-MM-DDTHH:MM (ex.: '2026-12-16T08:00'). O servidor le no FUSO DA CONTA. Valor com fuso explicito e respeitado. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "ends_at",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Fim, mesmo formato do inicio. Precisa ser depois do inicio, senao 422. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "message",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Texto que o cliente recebe (ate 4096 caracteres)."
+   },
+   {
+    "name": "all_inboxes",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Vale para todas as caixas da conta, inclusive as criadas depois (padrao true). Com true, inbox_ids e ignorado."
+   },
+   {
+    "name": "inbox_ids",
+    "type": "array",
+    "location": "body",
+    "required": false,
+    "description": "IDs das caixas em que vale. Mandar inbox_ids SEM all_inboxes ja grava SO essas caixas (all_inboxes vira false). So caixas DESTA conta (caixa de outra conta = 422). Sem caixa e sem all_inboxes = 422."
+   },
+   {
+    "name": "send_on_new",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa NOVA (nenhuma mensagem antes; conversa aberta pela equipe nao conta como nova). Padrao true."
+   },
+   {
+    "name": "send_on_reopened",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa encerrada ou pendente que REABRE com a mensagem do cliente. Padrao true."
+   },
+   {
+    "name": "send_on_ongoing",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa que JA estava aberta. Padrao true. Pelo menos um dos tres momentos tem de ser true, senao 422."
+   }
+  ],
+  "returns": "Aviso criado (201).",
+  "common_use_cases": [
+   "Programar o aviso de ferias coletivas de dezembro",
+   "Avisar feriado prolongado so na caixa do WhatsApp"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_list",
+   "lionchat_absence_notices_update",
+   "lionchat_inboxes_list",
+   "lionchat_flows_toggle"
+  ],
+  "body_wrapper": "absence_notice"
+ },
+ {
+  "id": "lionchat_absence_notices_update",
+  "method": "PATCH",
+  "path": "/api/v1/accounts/{account_id}/absence_notices/{id}",
+  "title": "Editar aviso programado (ferias)",
+  "description": "Edita um aviso programado. SO ADMINISTRADOR. Mande so os campos que mudam; as mesmas regras do criar valem (fim depois do inicio, caixas da conta, ao menos um momento, sem cruzar com outro aviso na mesma caixa). Para manter a hora, reenvie starts_at_local/ends_at_local da lista. Regras de envio: no maximo UMA vez por dia em cada conversa (fuso da conta); enquanto o aviso vale na caixa, a saudacao e a mensagem de ausencia dela NAO saem; nao envia com o Agente de IA atendendo a conversa, em grupo/canal de WhatsApp, campanha, ligacao, comentario do Instagram, nota privada, nem se um atendente respondeu nos ultimos 5 minutos. Dois avisos que se cruzam no tempo na mesma caixa = 422 com o motivo ('Ja existe um aviso neste periodo para a caixa X'). Os fluxos que comecam em conversa nova CONTINUAM rodando: se o cliente nao quiser o menu do fluxo nas ferias, desligue o fluxo com lionchat_flows_toggle e religue na volta.",
+  "category": "Conta",
+  "params": [
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do aviso (de lionchat_absence_notices_list)"
+   },
+   {
+    "name": "name",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Nome do aviso, so para achar na lista (ex.: 'Ferias coletivas 2026'). Ate 100 caracteres."
+   },
+   {
+    "name": "starts_at",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Inicio, data e hora SEM fuso no formato AAAA-MM-DDTHH:MM (ex.: '2026-12-16T08:00'). O servidor le no FUSO DA CONTA. Valor com fuso explicito e respeitado. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "ends_at",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Fim, mesmo formato do inicio. Precisa ser depois do inicio, senao 422. Texto livre ('amanha', '16/12 08:00', so a data) e RECUSADO com 422 explicando o formato."
+   },
+   {
+    "name": "message",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Texto que o cliente recebe (ate 4096 caracteres)."
+   },
+   {
+    "name": "all_inboxes",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Vale para todas as caixas da conta, inclusive as criadas depois (padrao true). Com true, inbox_ids e ignorado."
+   },
+   {
+    "name": "inbox_ids",
+    "type": "array",
+    "location": "body",
+    "required": false,
+    "description": "IDs das caixas em que vale. Mandar inbox_ids SEM all_inboxes ja grava SO essas caixas (all_inboxes vira false). So caixas DESTA conta (caixa de outra conta = 422). Sem caixa e sem all_inboxes = 422."
+   },
+   {
+    "name": "send_on_new",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa NOVA (nenhuma mensagem antes; conversa aberta pela equipe nao conta como nova). Padrao true."
+   },
+   {
+    "name": "send_on_reopened",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa encerrada ou pendente que REABRE com a mensagem do cliente. Padrao true."
+   },
+   {
+    "name": "send_on_ongoing",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Envia em conversa que JA estava aberta. Padrao true. Pelo menos um dos tres momentos tem de ser true, senao 422."
+   }
+  ],
+  "returns": "Aviso atualizado.",
+  "common_use_cases": [
+   "Estender a data de volta das ferias",
+   "Trocar o texto do aviso"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_list",
+   "lionchat_absence_notices_destroy"
+  ],
+  "body_wrapper": "absence_notice"
+ },
+ {
+  "id": "lionchat_absence_notices_destroy",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/absence_notices/{id}",
+  "title": "Excluir aviso programado (ferias)",
+  "description": "Exclui um aviso programado; ele deixa de ser enviado na hora. SO ADMINISTRADOR. Confirme com o usuario antes.",
+  "category": "Conta",
+  "params": [
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do aviso (de lionchat_absence_notices_list)"
+   }
+  ],
+  "returns": "200 sem corpo.",
+  "common_use_cases": [
+   "Cancelar um aviso cadastrado por engano"
+  ],
+  "related_tools": [
+   "lionchat_absence_notices_list"
   ]
  }
 ]

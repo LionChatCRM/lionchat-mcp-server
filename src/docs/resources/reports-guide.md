@@ -154,6 +154,28 @@ máximo 400 dias. Todo mês do período aparece, zerado se for o caso.
 - Para custo em reais, multiplique `charged` por categoria pela tabela de preços da Meta do país do cliente (a
   plataforma não guarda preço).
 
+### `lionchat_reports_sent_messages_by_template` — Mensagens por modelo do WhatsApp oficial (2026-12-14)
+
+Uma linha por NOME + IDIOMA do modelo: `sent` (saiu; falhadas fora), `delivered` (entregue ou lida), `read` (lida) e
+`failed` (falhou), com a `category` mais recente. Mesma regra de "modelo" de `lionchat_reports_sent_messages` (a soma de
+`sent` bate com a coluna de modelos dela no mesmo período). `since`/`until` obrigatórios, **máximo 93 dias** (acima:
+422 com o motivo; para um ano, peça trimestre a trimestre e some). Lista ordenada por enviados.
+- Modelo APROVADO na Meta que não saiu no período aparece zerado (só sem `report_scope`).
+- `read` depende do contato: quem desligou a confirmação de leitura nunca aparece como lido. Diga isso ao mostrar.
+- Para "quantas vezes o modelo X foi disparado", procure a linha pelo `name` (pode ter uma linha por idioma).
+
+### `lionchat_reports_conversation_starters` — Conversas criadas: quem começou (2026-12-14)
+
+Separa as conversas CRIADAS no período pela primeira mensagem ESCRITA e pública (nota interna e ligação não contam):
+`contact` (o cliente começou), `campaign`, `ai`, `agent` (inclui a mensagem digitada no celular da empresa) e
+`automatic` (fluxo, automação, integração, resposta automática a formulário) — essas quatro são "nós começamos" —,
+`import` (importação de planilha ou de histórico) e `no_message` (sem mensagem escrita, ex.: só ligação).
+- Mesma base e mesmo agrupamento do número "Conversas" (`lionchat_reports_list_5` com `conversations_count`): o
+  `total` bate com ele. Passe o mesmo `group_by` e `timezone_offset` se for comparar ponto a ponto.
+- Resposta: `series` por período (`timestamp` em segundos, `counts` com as 7 categorias, `total`), `totals` e `total`.
+  Toda categoria vem, zerada se for o caso. Máximo 400 dias.
+- "Nós começamos" = `campaign + ai + agent + automatic`; mostre também a porcentagem de cada uma sobre o `total`.
+
 ## Tabela "qual usar pra cada pergunta"
 
 | Usuário pede... | Ferramenta |
@@ -172,6 +194,8 @@ máximo 400 dias. Todo mês do período aparece, zerado se for o caso.
 | "retrospectiva do ano" | `lionchat_reports_list_15` |
 | "satisfação", "CSAT", "nota dos clientes" | `lionchat_csat_metrics` |
 | "SLA", "cumprimento de prazo" (se a conta tiver Enterprise) | `lionchat_sla_metrics` |
+| "quantas vezes o modelo X foi disparado", "entregues e lidos por modelo" | `lionchat_reports_sent_messages_by_template` (até 3 meses) |
+| "quantas conversas o cliente começou e quantas nós começamos" | `lionchat_reports_conversation_starters` |
 | "quantos agendamentos", "taxa de comparecimento", "agendamentos por tipo/atendente" | `lionchat_booking_reports` (ver "Agendamentos" no fim deste guia). Conta sem Booking (relatório zerado, compromissos marcados à mão na Agenda): `source=agenda` |
 | "vendas com SDR", "comissão dividida", "quanto cada SDR trouxe", "vendas sozinho x compartilhadas" | `lionchat_kanban_items_list_3` (`coParticipantRanking`; `include_shared_sales=true` para o quadro) e a lista `lionchat_kanban_items_shared_sales` — ver `lionchat://docs/filtros-e-relatorios` §4 |
 

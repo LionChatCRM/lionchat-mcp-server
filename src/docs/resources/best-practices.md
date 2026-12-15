@@ -680,6 +680,17 @@ Agendou, sai a confirmação verdadeira; não agendou, a frase é trocada por um
 silêncio. Diagnóstico: se o cliente disser "a IA confirmou e não tem nada na agenda", esse é o
 comportamento ANTIGO (medido: 39 afirmações falsas em 30 dias antes do conserto).
 
+## Aviso de férias programado (absence_notices, 14/12/2026)
+
+Pedido típico: "coloca um aviso de férias de 16/12 a 06/01". Use `lionchat_absence_notices_create` (só administrador), nunca ligar o Horário Comercial e a mensagem de ausência na mão.
+
+- **Datas sem fuso**: `starts_at`/`ends_at` no formato `AAAA-MM-DDTHH:MM`; valem no fuso da conta. Para "até 06/01" inclusive, o fim é `2027-01-07T00:00`.
+- **Caixas**: `all_inboxes: true` (inclui as criadas depois) ou `inbox_ids` desta conta (`lionchat_inboxes_list`).
+- **Momentos**: `send_on_new`, `send_on_reopened`, `send_on_ongoing` (padrão os três). No máximo uma vez por dia em cada conversa.
+- **Enquanto vale**: a saudação e a mensagem de ausência das caixas marcadas não saem. Com o Agente de IA na conversa o aviso não sai.
+- **Fluxos continuam rodando.** Se a conta tem fluxo de boas-vindas (menu de setores), pergunte se quer desligar no período: `lionchat_flows_toggle` com `active: false` e religar na volta.
+- Antes de criar, rode `lionchat_absence_notices_list`: dois avisos que se cruzam na mesma caixa são recusados (422).
+
 ## Variáveis de conta (account_variables)
 
 Pra dados fixos que se repetem (slogans, endereços, horários):
