@@ -26211,6 +26211,230 @@
   "related_tools": []
  },
  {
+  "id": "lionchat_meta_inbox_integrations_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations",
+  "title": "Listar Meta por Caixa de WhatsApp",
+  "description": "Lista as caixas de WhatsApp da conta com a integração da Meta PRÓPRIA de cada uma: token de anúncios (ads.has_token, ads.status) e pixel (pixel.configured, pixel_id, enabled, last_success_at). Sem nada na caixa, ela usa a integração da conta. Token nunca é devolvido. Administrador ou Integrações de Marketing. 503 = ainda não disponível nesta instalação.",
+  "category": "Integracoes",
+  "params": [],
+  "returns": "{data:[{inbox_id,name,ads,pixel,reads_ads}], meta:{account_has_pixel}}",
+  "common_use_cases": [
+   "Ver quais WhatsApps têm pixel ou token próprio"
+  ],
+  "related_tools": []
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_show",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}",
+  "title": "Ver Meta de uma Caixa",
+  "description": "Integração da Meta de uma caixa de WhatsApp. Token nunca é devolvido.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "{inbox_id, ads, pixel, reads_ads, account_has_pixel}",
+  "common_use_cases": [
+   "Conferir a situação de um WhatsApp"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_ads_update",
+  "method": "PATCH",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/ads",
+  "title": "Gravar Token de Anúncios da Caixa",
+  "description": "Grava o token que lê campanha, conjunto e anúncio dos leads DESTA caixa (empresa própria na Meta). SÓ ADMINISTRADOR. Vazio mantém o atual; para tirar use ads_destroy. Vale para os próximos leads.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   },
+   {
+    "name": "ads_access_token",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Token de usuário do sistema da empresa, com ads_read"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "WhatsApp cujos anúncios ficam em outra empresa da Meta"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_ads_destroy",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/ads",
+  "title": "Remover Token de Anúncios da Caixa",
+  "description": "Remove o token da caixa, que volta a usar o da conta. SÓ ADMINISTRADOR. DESTRUTIVO: confirme antes.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "Voltar a usar o token da conta"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_ads_test",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/test_ads",
+  "title": "Testar Token de Anúncios da Caixa",
+  "description": "Pergunta à Meta na hora. Sem ads_access_token testa o guardado e acerta a situação dele. data.status: ok (leu), no_access (válido, mas não lê os anúncios desta caixa), no_accounts (não alcança conta de anúncios), invalid (inválido ou vencido), unknown (não deu para conferir). SÓ ADMINISTRADOR.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   },
+   {
+    "name": "ads_access_token",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Token a testar sem gravar; ausente testa o guardado"
+   }
+  ],
+  "returns": "{data:{status,campaign_name?,ad_accounts?}, ads_status}",
+  "common_use_cases": [
+   "Descobrir por que o nome da campanha não aparece"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_pixel_update",
+  "method": "PATCH",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/pixel",
+  "title": "Gravar Pixel da Caixa",
+  "description": "Grava o pixel que recebe também as conversões dos leads DESTA caixa (além do pixel do funil ou da conta). Trocar pixel_id ou token DESLIGA o envio até pixel_test passar. enabled liga ou desliga, e só liga com um envio já aceito. Mande só o que muda.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   },
+   {
+    "name": "pixel_id",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Número do pixel"
+   },
+   {
+    "name": "pixel_access_token",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Token gerado NESSE pixel; vazio mantém o atual"
+   },
+   {
+    "name": "test_event_code",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Código de teste (vale 5 min ou 5 eventos)"
+   },
+   {
+    "name": "enabled",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Ligar ou desligar o envio desta caixa"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "WhatsApp de empresa com pixel próprio"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_pixel_destroy",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/pixel",
+  "title": "Remover Pixel da Caixa",
+  "description": "Remove o pixel da caixa; as conversões seguem só para o do funil ou da conta. O histórico fica. DESTRUTIVO: confirme antes.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "Parar a cópia para o pixel da caixa"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_pixel_test",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/test_pixel",
+  "title": "Testar Pixel da Caixa",
+  "description": "Envia um evento de teste ao pixel da caixa. 200 = a Meta aceitou e o envio liga; 502 = recusou, com o motivo em response.error. pixel_in_ad_account false = o pixel não é da conta de anúncios que traz os leads desta caixa.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "{ok, response, pixel_in_ad_account}",
+  "common_use_cases": [
+   "Confirmar o pixel depois de gravar"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
   "id": "lionchat_ga4_integrations_list",
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/ga4_integrations",

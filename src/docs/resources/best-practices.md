@@ -1258,3 +1258,17 @@ inclusive o que fluxos e campanhas já enviaram. Confirme antes.
 
 **Foto** — `lionchat_inboxes_waha_groups_update_3` troca; `lionchat_inboxes_waha_groups_destroy` remove
 (no WhatsApp e na lista de conversas do LionChat).
+
+## Meta por caixa de WhatsApp (2026-12-22)
+
+Conta com várias empresas (uma por WhatsApp) pode dar a cada caixa o próprio token de anúncios e o próprio pixel:
+
+- `lionchat_meta_inbox_integrations_list` mostra as caixas e a situação de cada uma. `ads.has_token: false` ou
+  `pixel.configured: false` = a caixa usa o da conta.
+- **Nome da campanha não aparece nos leads de UM WhatsApp:** grave o token daquela empresa com
+  `lionchat_meta_inbox_integrations_ads_update` e confira com `lionchat_meta_inbox_integrations_ads_test`. Vale para os
+  próximos leads; os antigos não são reprocessados.
+- **Pixel por WhatsApp:** `..._pixel_update` e depois `..._pixel_test`. Trocar pixel ou token desliga o envio até o teste
+  passar; por isso o teste não é opcional. A conversão vai para o pixel do funil (ou da conta) e também para o da caixa.
+- Os eventos continuam escolhidos no funil. Não coloque dois pixels da mesma conta de anúncios: a venda pode contar duas vezes.
+- Token de anúncios é só de administrador; pixel aceita administrador ou "Integrações de Marketing".
