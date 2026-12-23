@@ -802,6 +802,14 @@ ficaram sem nome. E desde 25/08 o CONECTAR exige escolha: `meta_lead_create` com
 ele TODAS as páginas do login entram — caso real de 25 páginas numa conta); pra limpar excesso
 antigo, `lionchat_meta_lead_bulk_destroy`.
 
+### "O nome da campanha não aparece só nos leads de UM WhatsApp" / "a venda não chega no pixel daquela empresa" — 23/12
+
+Conta com mais de uma empresa: o token da conta só lê os anúncios das empresas que ele alcança. Diagnóstico:
+`lionchat_meta_inbox_integrations_list` (a caixa tem token ou pixel próprio? `ads.status: token_expired` = venceu;
+`pixel.enabled: false` = não envia) e `lionchat_meta_inbox_integrations_ads_test` sem token no corpo, que testa o guardado.
+Sem token próprio, configure um para aquela caixa. O passo a passo completo, dos cliques na Meta à conferência, está em
+`lionchat://docs/best-practices`, seção "Meta por caixa de WhatsApp". Leads antigos daquela caixa continuam sem nome.
+
 ### "Testei o token de anúncios e voltou '(#100) App_id did not match' / a tela dizia Pendente com o token salvo" — 01/09
 
 Corrigido em 01/09. O token de anúncios que o cliente cola pode ser de OUTRO app da Meta (usuário de

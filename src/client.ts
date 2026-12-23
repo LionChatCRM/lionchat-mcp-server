@@ -91,6 +91,8 @@ function getErrorMessage(status: number, body: unknown): string {
     }
     default:
       if (status >= 500) {
+        const refusal = extractProviderRefusal(body);
+        if (refusal) return refusal;
         return 'LionChat server error. Try again later';
       }
       return `HTTP error ${status}`;
@@ -114,6 +116,16 @@ const INVALID_MEMBER_IDS_TEXT = 'IDs de usuario invalidos';
 function isInvalidMemberIds(body: unknown): boolean {
   if (!body || typeof body !== 'object') return false;
   return (body as Record<string, unknown>).error === INVALID_MEMBER_IDS_TEXT;
+}
+
+// AIDEV-NOTE: [meta-integracao-por-caixa 23/12] Os testes de pixel respondem 502 com {ok: false, response: {error}} quando a
+// META recusa. Como "server error, try again later" a IA repetia o teste sem saber o motivo (token de outro pixel, vencido).
+function extractProviderRefusal(body: unknown): string | null {
+  if (!body || typeof body !== 'object') return null;
+  const obj = body as Record<string, unknown>;
+  if (obj.ok !== false || !obj.response) return null;
+  return `The external provider (Meta) refused the request. This is not a LionChat outage; fix the cause before retrying. ` +
+    `Details: ${JSON.stringify(obj).slice(0, 1500)}`;
 }
 
 // AIDEV-NOTE: Extract validation details from 422 response body

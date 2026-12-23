@@ -1259,16 +1259,98 @@ inclusive o que fluxos e campanhas já enviaram. Confirme antes.
 **Foto** — `lionchat_inboxes_waha_groups_update_3` troca; `lionchat_inboxes_waha_groups_destroy` remove
 (no WhatsApp e na lista de conversas do LionChat).
 
-## Meta por caixa de WhatsApp (2026-12-22)
+## Meta por caixa de WhatsApp: token de anúncios e pixel, do começo ao fim (2026-12-23)
 
-Conta com várias empresas (uma por WhatsApp) pode dar a cada caixa o próprio token de anúncios e o próprio pixel:
+Conta com várias empresas (uma por WhatsApp) pode dar a cada caixa, oficial ou QR Code, o próprio **token de anúncios** (lê
+o nome da campanha, do conjunto e do anúncio) e o próprio **pixel** (recebe também as conversões). São duas coisas separadas:
+dá para configurar só uma. A integração da conta continua sendo a principal; caixa sem nada configurado usa a da conta.
+**Conta com uma empresa só não precisa disto:** use `lionchat_meta_lead_ads_token` e `lionchat_meta_pixel_integrations_create`.
 
-- `lionchat_meta_inbox_integrations_list` mostra as caixas e a situação de cada uma. `ads.has_token: false` ou
-  `pixel.configured: false` = a caixa usa o da conta.
-- **Nome da campanha não aparece nos leads de UM WhatsApp:** grave o token daquela empresa com
-  `lionchat_meta_inbox_integrations_ads_update` e confira com `lionchat_meta_inbox_integrations_ads_test`. Vale para os
-  próximos leads; os antigos não são reprocessados.
-- **Pixel por WhatsApp:** `..._pixel_update` e depois `..._pixel_test`. Trocar pixel ou token desliga o envio até o teste
-  passar; por isso o teste não é opcional. A conversão vai para o pixel do funil (ou da conta) e também para o da caixa.
-- Os eventos continuam escolhidos no funil. Não coloque dois pixels da mesma conta de anúncios: a venda pode contar duas vezes.
-- Token de anúncios é só de administrador; pixel aceita administrador ou "Integrações de Marketing".
+No painel: Configurações > Integrações > "Meta Ads: Leads forms & Atribuição" (token) ou "Meta Conversions API" (pixel), bloco
+"Por caixa de WhatsApp"; ou a aba "Integrações" da própria caixa.
+
+**O que você faz e o que a pessoa faz.** Gerar o token e copiar o número do pixel só dá para fazer no site da Meta, pela
+pessoa. Gravar, testar, ligar, desligar e remover você faz pelas ferramentas. Conduza um passo por vez. O token colado na
+conversa fica no histórico dela: avise, e ofereça colar direto no painel se a pessoa preferir. Nunca repita o token na resposta.
+
+### 1. Escolher a caixa
+
+`lionchat_meta_inbox_integrations_list` traz `inbox_id`, nome, número e a situação de cada WhatsApp. `ads.has_token: false` ou
+`pixel.configured: false` = usa o da conta. Confirme nome e número com a pessoa antes de gravar.
+
+### 2. Token de anúncios (só administrador do LionChat)
+
+Passe estes passos à pessoa, na empresa da Meta DONA dos anúncios daquele WhatsApp:
+
+1. **Criar o aplicativo** (uma vez por empresa; se já tem um, pule): https://developers.facebook.com/apps/ > Criar aplicativo,
+   nome (ex.: LionChat Anúncios), caso de uso de criar e gerenciar anúncios com a API de Marketing, selecionar a empresa.
+   Não precisa de análise da Meta.
+2. **Usuário do sistema:** https://business.facebook.com/settings/system-users > Adicionar, nome (ex.: LionChat), função
+   Funcionário. Se a Meta disser que chegou ao limite, use um usuário que já existe, **sem clicar em "Anular tokens"** (isso
+   derruba as outras integrações que usam esse usuário).
+3. **Contas de anúncios:** com o usuário selecionado, Atribuir ativos > Contas de anúncios, marcar todas as contas da empresa.
+4. **Ligar o usuário ao aplicativo:** https://business.facebook.com/settings/apps > selecionar o aplicativo > Atribuir pessoas
+   > escolher o usuário > ativar "Desenvolver app".
+5. **Gerar token:** voltar aos Usuários do sistema > Gerar token > o aplicativo, validade **Nunca**, permissão **ads_read**.
+   Apareceu "Nenhuma permissão disponível"? Falta o passo 4.
+6. **Copiar na hora:** a Meta mostra o token uma vez só.
+
+Os nomes dos botões podem variar um pouco na Meta. Depois, com o token em mãos:
+
+1. Teste ANTES de gravar: `lionchat_meta_inbox_integrations_ads_test` com `ads_access_token`.
+2. Deu `ok`: grave com `lionchat_meta_inbox_integrations_ads_update`.
+3. Confira o gravado: o mesmo teste **sem** `ads_access_token`. Ele também acerta a situação mostrada na tela (`ads_status`).
+
+| `data.status` | O que significa | O que fazer |
+|---|---|---|
+| `ok` com `campaign_name` | Leu um anúncio que trouxe lead para esta caixa | Pronto |
+| `ok` com `ad_accounts` | A caixa não tem lead de anúncio nos últimos 30 dias; o token alcança essas contas | Confirme com a pessoa se são as contas desta empresa |
+| `no_access` | Token válido, mas não lê os anúncios desta caixa | Passo 3 na empresa certa: a conta que roda esses anúncios |
+| `no_accounts` | Token válido, sem nenhuma conta de anúncios | Passo 3 |
+| `invalid` | Inválido ou vencido | Gerar outro (passo 5) |
+| `unknown` | A Meta não respondeu a tempo | Testar de novo; não conclua nada |
+
+Vale para os **próximos** leads: os antigos não são reprocessados (diferente do token da conta).
+
+### 3. Pixel (administrador ou "Integrações de Marketing")
+
+A pessoa pega na Meta:
+
+1. https://business.facebook.com/events_manager2 > escolher o pixel desta empresa e copiar o número.
+2. Aba Configurações > API de Conversões > **Gerar token de acesso**, dentro DESSE pixel. Não precisa criar aplicativo. Se o
+   botão não aparecer, quem tem acesso de desenvolvedor na empresa precisa gerar.
+3. Opcional: o código da aba "Testar eventos". Enquanto vale (5 minutos ou 5 envios), os envios não contam nas campanhas.
+
+O token do pixel e o de anúncios são diferentes; não troque um pelo outro. Depois:
+
+1. `lionchat_meta_inbox_integrations_pixel_update` com `pixel_id`, `pixel_access_token` e, se houver, `test_event_code`. O
+   envio nasce desligado, e trocar o número ou o token desliga de novo.
+2. `lionchat_meta_inbox_integrations_pixel_test`: envia um evento de teste **de verdade**. `ok: true` = a Meta aceitou e o envio
+   LIGA sozinho.
+3. Confira com `lionchat_meta_inbox_integrations_show`: `pixel.enabled: true` e `last_success_at` preenchido.
+
+- `502` com `ok: false`: a Meta recusou; o motivo vem em `response.error`. Código 100 com subcódigo 33 = o token não é desse
+  pixel, ou o número está errado. 190 = token inválido ou vencido.
+- `pixel_in_ad_account: false`: a Meta aceitou, mas o pixel não é da conta de anúncios que traz os leads desta caixa, e a venda
+  pode não contar na campanha. Confira se é o pixel da empresa certa. `null` = não deu para saber; não é problema.
+- `reads_ads: false` na caixa: ninguém lê os anúncios dela. No QR Code, a venda chega à Meta como venda de site. Configure o
+  token de anúncios (passo 2).
+- Ligar e desligar depois: `pixel_update` com `enabled`. Só liga se a Meta já aceitou um envio desse par (`last_success_at`).
+- `pixel.last_failure_reason` e `failed_count` mostram as recusas dos envios reais.
+
+### 4. O que esperar depois
+
+- A conversão vai para o pixel do funil (ou da conta) **e** para o da caixa. Mesmo pixel nos dois = uma vez só.
+- Quais eventos enviar continua escolhido no **funil** (`lionchat_funnels_meta_events_config`). Pixel na caixa sem evento ligado
+  no funil não envia nada ao mover card.
+- O histórico do funil (`lionchat_funnels_meta_capi_events_list`) mostra cada envio, inclusive o da caixa.
+- Um pixel por conta de anúncios: dois pixels da mesma conta podem contar a venda duas vezes.
+
+### 5. Remover
+
+`lionchat_meta_inbox_integrations_ads_destroy` e `..._pixel_destroy` (confirme antes). A caixa volta a usar a integração da
+conta. O histórico fica.
+
+**Erros comuns às ferramentas:** `401` = falta permissão (o token de anúncios é só de administrador); `404` = a caixa não é de
+WhatsApp, está desativada ou não é desta conta; `422` = número ou token em formato inválido; `503` = esta instalação ainda não
+tem a função; `429` = muitos testes seguidos, espere um pouco.

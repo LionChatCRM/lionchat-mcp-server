@@ -26052,7 +26052,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/meta_pixel_integrations",
   "title": "Criar Integração Meta CAPI",
-  "description": "Conecta um pixel da Meta (CAPI). Nasce desativado (enabled=false) — após test_event com sucesso, ativa sozinho. ADMIN-ONLY. Evento de checkout: nome atual é 'begin_checkout' (antigo InitiateCheckout). Pixel de FUNIL (09/11/2026): com funnel_id, o funil usa SO esse registro; criar com pixel_id vazio deixa o funil SEM Pixel (nasce desligado e nao envia nada, nao cai no Pixel da conta). O Pixel da CONTA (sem funnel_id) continua exigindo pixel_id e token.",
+  "description": "Conecta um pixel da Meta (CAPI). Nasce desativado (enabled=false) — após test_event com sucesso, ativa sozinho. ADMIN-ONLY. Evento de checkout: nome atual é 'begin_checkout' (antigo InitiateCheckout). Pixel de FUNIL (09/11/2026): com funnel_id, o funil usa SO esse registro; criar com pixel_id vazio deixa o funil SEM Pixel (nasce desligado e nao envia nada, nao cai no Pixel da conta). O Pixel da CONTA (sem funnel_id) continua exigindo pixel_id e token. Pixel de UM WhatsApp: use lionchat_meta_inbox_integrations_pixel_update.",
   "category": "Integracoes",
   "params": [
    {
@@ -26089,7 +26089,8 @@
    "Configurar rastreamento de conversões da Meta"
   ],
   "related_tools": [
-   "lionchat_meta_pixel_integrations_test_event"
+   "lionchat_meta_pixel_integrations_test_event",
+   "lionchat_meta_inbox_integrations_pixel_update"
   ]
  },
  {
@@ -26215,14 +26216,20 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations",
   "title": "Listar Meta por Caixa de WhatsApp",
-  "description": "Lista as caixas de WhatsApp da conta com a integração da Meta PRÓPRIA de cada uma: token de anúncios (ads.has_token, ads.status) e pixel (pixel.configured, pixel_id, enabled, last_success_at). Sem nada na caixa, ela usa a integração da conta. Token nunca é devolvido. Administrador ou Integrações de Marketing. 503 = ainda não disponível nesta instalação.",
+  "description": "Lista as caixas de WhatsApp da conta com a integração da Meta PRÓPRIA de cada uma: token de anúncios (ads.has_token, ads.status) e pixel (pixel.configured, pixel_id, enabled, last_success_at). Sem nada na caixa, ela usa a integração da conta. Token nunca é devolvido. Administrador ou Integrações de Marketing. 503 = ainda não disponível nesta instalação. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
   "category": "Integracoes",
   "params": [],
   "returns": "{data:[{inbox_id,name,ads,pixel,reads_ads}], meta:{account_has_pixel}}",
   "common_use_cases": [
    "Ver quais WhatsApps têm pixel ou token próprio"
   ],
-  "related_tools": []
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_show",
+   "lionchat_meta_inbox_integrations_ads_test",
+   "lionchat_meta_inbox_integrations_ads_update",
+   "lionchat_meta_inbox_integrations_pixel_update",
+   "lionchat_meta_inbox_integrations_pixel_test"
+  ]
  },
  {
   "id": "lionchat_meta_inbox_integrations_show",
@@ -26253,7 +26260,7 @@
   "method": "PATCH",
   "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/ads",
   "title": "Gravar Token de Anúncios da Caixa",
-  "description": "Grava o token que lê campanha, conjunto e anúncio dos leads DESTA caixa (empresa própria na Meta). SÓ ADMINISTRADOR. Vazio mantém o atual; para tirar use ads_destroy. Vale para os próximos leads.",
+  "description": "Grava o token que lê campanha, conjunto e anúncio dos leads DESTA caixa (empresa própria na Meta). SÓ ADMINISTRADOR. Vazio mantém o atual; para tirar use ads_destroy. Vale para os próximos leads. Antes de gravar, teste com ads_test passando o ads_access_token; depois de gravar, rode ads_test sem token. A pessoa gera o token na Meta: aplicativo da empresa, usuário do sistema (Funcionário) com as contas de anúncios atribuídas e com \"Desenvolver app\" no aplicativo, Gerar token com validade Nunca e ads_read. Nunca repita o token na resposta. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
   "category": "Integracoes",
   "params": [
    {
@@ -26276,6 +26283,7 @@
    "WhatsApp cujos anúncios ficam em outra empresa da Meta"
   ],
   "related_tools": [
+   "lionchat_meta_inbox_integrations_ads_test",
    "lionchat_meta_inbox_integrations_list"
   ]
  },
@@ -26308,7 +26316,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/test_ads",
   "title": "Testar Token de Anúncios da Caixa",
-  "description": "Pergunta à Meta na hora. Sem ads_access_token testa o guardado e acerta a situação dele. data.status: ok (leu), no_access (válido, mas não lê os anúncios desta caixa), no_accounts (não alcança conta de anúncios), invalid (inválido ou vencido), unknown (não deu para conferir). SÓ ADMINISTRADOR.",
+  "description": "Pergunta à Meta na hora. Sem ads_access_token testa o guardado e acerta a situação dele. data.status: ok (leu), no_access (válido, mas não lê os anúncios desta caixa), no_accounts (não alcança conta de anúncios), invalid (inválido ou vencido), unknown (não deu para conferir). SÓ ADMINISTRADOR. Com ads_access_token testa sem gravar. ok com ad_accounts (sem campaign_name) = a caixa não tem lead de anúncio em 30 dias; confirme se as contas são da empresa certa. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
   "category": "Integracoes",
   "params": [
    {
@@ -26331,6 +26339,7 @@
    "Descobrir por que o nome da campanha não aparece"
   ],
   "related_tools": [
+   "lionchat_meta_inbox_integrations_ads_update",
    "lionchat_meta_inbox_integrations_list"
   ]
  },
@@ -26339,7 +26348,7 @@
   "method": "PATCH",
   "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/pixel",
   "title": "Gravar Pixel da Caixa",
-  "description": "Grava o pixel que recebe também as conversões dos leads DESTA caixa (além do pixel do funil ou da conta). Trocar pixel_id ou token DESLIGA o envio até pixel_test passar. enabled liga ou desliga, e só liga com um envio já aceito. Mande só o que muda.",
+  "description": "Grava o pixel que recebe também as conversões dos leads DESTA caixa (além do pixel do funil ou da conta). Trocar pixel_id ou token DESLIGA o envio até pixel_test passar. enabled liga ou desliga, e só liga com um envio já aceito. Mande só o que muda. O token do pixel sai do Gerenciador de Eventos > o pixel > Configurações > API de Conversões > Gerar token de acesso (não é o token de anúncios). Rode pixel_test em seguida: sem ele o envio não liga. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
   "category": "Integracoes",
   "params": [
    {
@@ -26383,7 +26392,8 @@
    "WhatsApp de empresa com pixel próprio"
   ],
   "related_tools": [
-   "lionchat_meta_inbox_integrations_list"
+   "lionchat_meta_inbox_integrations_pixel_test",
+   "lionchat_meta_inbox_integrations_show"
   ]
  },
  {
@@ -26415,7 +26425,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/test_pixel",
   "title": "Testar Pixel da Caixa",
-  "description": "Envia um evento de teste ao pixel da caixa. 200 = a Meta aceitou e o envio liga; 502 = recusou, com o motivo em response.error. pixel_in_ad_account false = o pixel não é da conta de anúncios que traz os leads desta caixa.",
+  "description": "Envia um evento de teste ao pixel da caixa. 200 = a Meta aceitou e o envio liga; 502 = recusou, com o motivo em response.error. pixel_in_ad_account false = o pixel não é da conta de anúncios que traz os leads desta caixa. Código 100/33 = o token não é desse pixel; 190 = token inválido ou vencido. pixel_in_ad_account null = não deu para saber.",
   "category": "Integracoes",
   "params": [
    {
@@ -26431,7 +26441,8 @@
    "Confirmar o pixel depois de gravar"
   ],
   "related_tools": [
-   "lionchat_meta_inbox_integrations_list"
+   "lionchat_meta_inbox_integrations_pixel_update",
+   "lionchat_meta_inbox_integrations_show"
   ]
  },
  {
@@ -36566,7 +36577,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/integrations/meta_lead/ads_token",
   "title": "Gravar Token de Anuncios (Meta Lead)",
-  "description": "[POST] Grava o token de ANUNCIOS da Meta colado a mao pelo cliente — e de CONTA (vale pra todas as paginas conectadas), nao de pagina. Com ele os leads passam a mostrar NOME de campanha/conjunto/anuncio em vez de so ids, e o servidor ja reprocessa retroativamente os leads que ficaram sem nome. Mandar vazio LIMPA o token. Valide antes com meta_lead_validate_token. Resposta: {meta} com a situacao do token. A resposta e {meta:{ads_capable, has_manual_ads_token}} — os MESMOS booleanos que aparecem em cada integracao do meta_lead_list (e no meta de conta): ads_capable = a conta consegue resolver nomes; has_manual_ads_token = ha token colado a mao. Os campos com os NOMES ja resolvidos moram em conversation.custom_attributes com prefixo ctwa_ (conversa vinda de anuncio) e em contact.custom_attributes com prefixo meta_lead_ (lead de formulario) — existem desde antes; o token so habilita o preenchimento. ATUALIZADO 01/09/2026: o resumo (ads_capable/has_manual_ads_token) e calculado sobre as integracoes LIGADAS e, se nenhuma estiver ligada, sobre todas — antes uma conta com todas as paginas desligadas parecia 'sem token' mesmo com token gravado. Pagina com token_expired continua precisando de reconexao por admin da pagina; o token de anuncios nao resolve isso.",
+  "description": "[POST] Grava o token de ANUNCIOS da Meta colado a mao pelo cliente — e de CONTA (vale pra todas as paginas conectadas), nao de pagina. Com ele os leads passam a mostrar NOME de campanha/conjunto/anuncio em vez de so ids, e o servidor ja reprocessa retroativamente os leads que ficaram sem nome. Mandar vazio LIMPA o token. Valide antes com meta_lead_validate_token. Resposta: {meta} com a situacao do token. A resposta e {meta:{ads_capable, has_manual_ads_token}} — os MESMOS booleanos que aparecem em cada integracao do meta_lead_list (e no meta de conta): ads_capable = a conta consegue resolver nomes; has_manual_ads_token = ha token colado a mao. Os campos com os NOMES ja resolvidos moram em conversation.custom_attributes com prefixo ctwa_ (conversa vinda de anuncio) e em contact.custom_attributes com prefixo meta_lead_ (lead de formulario) — existem desde antes; o token so habilita o preenchimento. ATUALIZADO 01/09/2026: o resumo (ads_capable/has_manual_ads_token) e calculado sobre as integracoes LIGADAS e, se nenhuma estiver ligada, sobre todas — antes uma conta com todas as paginas desligadas parecia 'sem token' mesmo com token gravado. Pagina com token_expired continua precisando de reconexao por admin da pagina; o token de anuncios nao resolve isso. Empresa diferente por WhatsApp: use lionchat_meta_inbox_integrations_ads_update na caixa.",
   "category": "Integracoes",
   "params": [
    {
@@ -36583,7 +36594,8 @@
   ],
   "related_tools": [
    "lionchat_meta_lead_validate_token",
-   "lionchat_meta_lead_list"
+   "lionchat_meta_lead_list",
+   "lionchat_meta_inbox_integrations_ads_update"
   ]
  },
  {
