@@ -820,6 +820,7 @@ SLA::Policy (políticas de SLA)
 ├── first_response_time_threshold (int, seconds)
 ├── next_response_time_threshold
 ├── resolution_time_threshold
+├── frt_from_assignment (bool; false = resposta da IA ou da equipe cumpre a 1ª resposta, contando da criação; true = só a de uma pessoa, contando da atribuição)
 └── conditions (jsonb)
 ```
 

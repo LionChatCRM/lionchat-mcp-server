@@ -234,6 +234,10 @@ relatórios ele é ignorado; formato errado ou filtro pesado devolve 422 com o m
 > em 28-29/07: 78 eventos de primeira resposta deram média de **164,6 horas** contra mediana de
 > **1,1 hora**. Se você reportar a média, o usuário compara com a tela e diz que o relatório está errado.
 > As duas vêm no mesmo payload; a média continua publicada e não foi removida.
+> **Quem conta como resposta (22/12/2026).** `avg_first_response_time` e `reply_time` contam a resposta do agente de IA e a de uma
+> pessoa do mesmo jeito em conta, caixa, time e etiqueta: vale quem respondeu primeiro. **Por atendente** aparece só o tempo da
+> pessoa. Fluxo, automação, campanha e o recado de espera da IA não contam. Os meses até dezembro de 2026 contam só a resposta
+> da equipe: em conta com IA o tempo cai muito a partir dali. Diga isso ao comparar períodos; não é melhora da equipe.
 > **Só o resumo geral tem mediana.** Os resumos por agente/time/caixa/etiqueta/canal e a série temporal
 > (`_5`) devolvem SOMENTE média — ali, reporte com a ressalva de outlier.
 
@@ -616,6 +620,26 @@ conjunto converteu melhor?", "quantos leads únicos vieram esse mês e quantos f
 `audience_network` (Rede de parceiros da Meta), `twitter`, `youtube`, `whatsapp`, `direct`, `custom:<slug>`
 (origem cadastrada pela conta) e `other:<palavra>` (quando o `utm_source` do link não é uma plataforma conhecida).
 
+### Lead por lead e por UTM (2026-12-22)
+
+| Pergunta | Ferramenta |
+|---|---|
+| "Quais são os leads da campanha X? Quem respondeu e em quanto tempo?" | `lionchat_lead_origin_reports_leads` |
+| "Quantos são? Algum ficou oculto para mim?" | `lionchat_lead_origin_reports_leads_count` |
+| "Quais UTMs esta empresa usa?" | `lionchat_lead_origin_reports_utm_keys` |
+| "Quantos leads e vendas por valor da UTM Y?" | `lionchat_lead_origin_reports_by_utm` |
+| "Me dá a planilha" | `lionchat_lead_origin_reports_leads_export` (202; siga com `lionchat_data_exports_show`) |
+
+- Os filtros são os do relatório, mais `creative`, `won`, `utm_key` e `utm_value`. `__none__` = "sem esse dado".
+- **Páginas de 25 por `cursor`:** o fim é `cursor: null`, nunca uma página curta ou vazia. Para contar ou comparar não pagine:
+  use o agregado ou `by_utm`.
+- **UTM inventada pela empresa** (ex.: `utm_parceiro`) aparece no relatório sozinha, sem cadastro. Ela só vira campo da
+  conversa quando alguém pede para acompanhar (`lionchat_lead_origins_track_custom_utm`).
+- A UTM depende de o site ter o código do LionTrack, ou de vir pelo formulário público ou pela página de agendamento.
+- **1ª resposta nesta lista:** agente de IA e pessoa contam igual, a mesma regra dos outros relatórios (ver "Quem conta como
+  resposta").
+- Quem não é administrador vê só os leads que pode abrir (`hidden_count` diz quantos faltam).
+
 ### Lead de anúncio da Meta aparece como `other:...` ou Orgânico (2026-09-29)
 
 Em anúncio da Meta que leva ao SITE, a plataforma e o tipo saem dos parâmetros do link (`utm_*`). Se o
@@ -714,7 +738,7 @@ Endpoints de relatório podem retornar **MUITOS** dados:
 ## Relatórios personalizados — ler, calcular e montar (2026-08)
 
 É a aba **Personalizados** dentro de Relatórios: o cliente monta blocos (gráficos e tabelas) e salva
-num painel. Tudo aqui é **só administrador** — quem não for recebe **401** (não é problema de
+num painel. Tudo aqui é de **administrador ou de quem tem "Gerenciar relatórios"** — quem não for recebe **401** (não é problema de
 conexão do conector; não mande reconectar).
 
 | Ferramenta | Para quê |
@@ -1055,3 +1079,24 @@ saírem iguais). `'agent'`/`'team'` seguem sendo recorte de PESSOAS (trabalho na
 
 `lionchat_captain_judge_runs_results` traz, por IA, o que o juiz respondeu nas conversas já analisadas: nota, disse e não fez, não soube responder, o que travou, objeções e a média de quanto a IA seguiu cada cenário. `lionchat_captain_judge_runs_conversations` abre as conversas por trás de um número, e `lionchat_captain_judge_runs_current` mostra o andamento. São só leitura. A análise é iniciada pelo botão do Supervisor no painel, por um administrador: não há ferramenta para iniciar. Sempre traga os avisos de `warnings`, e não trate a resposta do juiz como fato: ela é uma avaliação e pode errar.
 
+## Quadros das telas dentro do relatório personalizado (23/12/2026)
+
+Um bloco com `widget_type: "native_card"` é um quadro pronto de uma tela de relatório: Visão geral, Conversas, Agentes, Etiquetas,
+Caixas, Times, CSAT, SLA, Kanban, Agendamentos, Formulários, Origem dos Leads, Jornada do Lead, Bot e Campanhas.
+
+- **Leia pelo `lionchat_custom_dashboards_widget_data`**, como qualquer bloco (`widget_id` = o `id` do item). A resposta já vem escrita como
+  na tela: use `display` (e `note`), e diga de onde é com `origin`. `period` e `report_scope` mostram o período e o filtro usados.
+- **Período e filtro:** sem mandar nada, vale o padrão salvo do relatório, ou 30 dias. Para outro período mande `time_range`
+  (`last_7_days`, `last_30_days`, `this_month`, `last_month`, `yesterday`, `today`) ou `time_range: custom` com `from` e `to` (até 366 dias).
+- **`saved_filter_dropped: true`:** o filtro guardado aponta para algo apagado e o número é da empresa inteira. Avise a pessoa.
+- **422 com `code: native_card`:** mapa ou lista com nome de cliente, que só aparece no painel. Diga isso e siga com os outros.
+- **`limited_to_days` em `period`:** a Jornada do Lead olha no máximo 30 dias; use as datas que vieram, não as que você pediu.
+- **Quadro que cita algo apagado (422):** o time, funil ou campanha não existe mais. Diga para editar o relatório no painel.
+- **Período pesado demais (422):** peça um período menor. Não some pedaços: média, taxa e contagem de pessoas sairiam erradas.
+- **Antes de editar, leia o relatório de novo** (`lionchat_custom_dashboards_show`) e devolva TODOS os itens, com o `settings` de cada quadro
+  igual ao lido. Quadro reenviado sem `settings` passa a mostrar a empresa inteira. Não mande `unavailable_reason`.
+- **Limites:** 24 itens, dos quais até 12 blocos montados à mão. Tamanho fora do limite do quadro é corrigido sozinho.
+- **Resumo diário no WhatsApp:** os quadros vão no texto, com os números de ontem e o filtro do padrão salvo. Só não serve o relatório que
+  tem apenas mapas e listas de clientes.
+- **Campanhas:** o quadro conta mensagens enviadas no período; o cartão da campanha conta desde o começo.
+- CSAT e SLA da empresa inteira: administrador e quem tem "Gerenciar relatórios". Atendente comum recebe só os próprios números.

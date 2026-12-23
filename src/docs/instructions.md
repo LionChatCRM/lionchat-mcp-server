@@ -548,6 +548,7 @@ Antes de escolher a ferramenta, cheque se a intenção bate com a coluna da dire
 | Mensagem pra OUTRO AGENTE (não cliente) | `lionchat_internal_chat_*` (salas e mensagens do time) | NÃO confundir com nota privada (dentro da conversa do cliente) |
 | Achar contato pelo que aconteceu com ele (conversa/card) | `lionchat_contacts_filter` com `linked_records` | Ver api-conventions → registros vinculados |
 | **Origem dos leads** (de onde vieram, por plataforma/campanha/conjunto) | `lionchat_lead_origin_reports` | Relatório de leitura; filtros `platform`/`campaign`/`adset`; `won` = cards em Ganho; leads únicos por telefone |
+| **Lead por lead, por UTM e planilha de leads** | `lionchat_lead_origin_reports_leads`, `_by_utm`, `_utm_keys`, `_leads_export` | Mesmos filtros da origem; lista em páginas por `cursor` (acaba só com `cursor: null`); UTM inventada pela empresa aparece sozinha |
 | **Histórico de importações e exportações de contatos** (quem importou/exportou, quando, quantos criados/atualizados, linhas com erro) | `lionchat_contact_imports_list` / `_show`, `lionchat_contact_exports_list` / `_download` | Leitura; admin ou cargo com `contact_export_import`. Contatos de UMA importação: `lionchat_contacts_list` com `contact_import_id` (criados) e `import_result=updated` (os que já existiam). O link de download vale 5 min (não guardar) e o arquivo some em 30 dias. Contato CRIADO por planilha tem origem `import` ("Importação de planilha") e só conta como lead no relatório de origem quando tiver conversa |
 | **Leads que chegaram sem origem reconhecida** (o link do anúncio está errado) | `lionchat_lead_origins_unrecognized` | Leitura. Diz quantos leads, qual VALOR chegou e em qual CAMPO (anúncio de WhatsApp, Meta Lead, `utm_source`, LionTrack). `field: null` = não sabemos o campo: NÃO chute, diga só o total. Traz também `field_map`, a tabela Meta/Google/TikTok |
 | Transformar um valor não reconhecido em **origem própria** | `lionchat_lead_origins_adopt_unrecognized` (`platform` + `name`) | Cria a origem E ensina o sistema a reconhecer aquele valor de agora em diante. NÃO reprocessa os leads antigos. Só aceita `platform` que começa com `other:` |
@@ -644,6 +645,9 @@ Se uma ferramenta retornar erro:
 - `HTTP 404`: o recurso não existe → confirme o ID antes de tentar de novo
 - `HTTP 422`: parâmetro inválido → leia a mensagem, corrija
 - `HTTP 429`: rate limit → espere o tempo de `retry_after` (segundos; sem ele, 1 minuto) antes de retentar.
+  Com `scope: "program_reads"` a CHAVE da pessoa esta com as leituras PAUSADAS ate `blocked_until` (10 min, 1 h ou 3 h, campo
+  `step`) porque leu demais. Nao repita: diga ao usuario o horario do fim e o texto de `message`; escritas seguem funcionando.
+  Para ler muitas conversas use `lionchat_conversation_exports_create` em vez de paginar o historico.
   Com `reason: "api_weight"` a pessoa (chave de API e login somados) passou do limite de PESO no banco em leituras pesadas (listas, buscas,
   filtros, relatórios) numa janela de 10 minutos: espere o `retry_after` (pode passar de 5 minutos) e, se o
   trabalho for ler muitas conversas, troque a paginação pela exportação em arquivo

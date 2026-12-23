@@ -34,7 +34,7 @@ Glossário completo de termos, status codes, enums e conceitos da plataforma. Us
 - `id`: ID interno (use em parâmetros de outras chamadas)
 - `last_activity_at`: Unix timestamp (segundos) da última atividade
 - `waiting_since`: Unix timestamp (segundos) — desde quando aguarda resposta
-- `first_reply_created_at`: Unix timestamp da primeira resposta humana (`null` se nunca respondida)
+- `first_reply_created_at`: Unix timestamp da primeira resposta de uma PESSOA (`null` se nenhuma respondeu; a do agente de IA fica em `additional_attributes.first_ai_reply_at`)
 - `captain_assistant_id`: FK pro AI Agente (`null` = atendimento humano)
 - `custom_attributes.captain_manually_disabled`: `true` se admin desativou a IA explicitamente
 
@@ -279,7 +279,7 @@ comportamento intencional.
   agendada **pela IA** não desliga (o disparo assina como o assistente); agendada **por um atendente**
   conta como atendente ao vivo e **DESLIGA** a IA da conversa — na prática, programar uma mensagem em
   nome do atendente numa conversa com IA ativa tira a IA dali quando ela for enviada
-- `config.model`: modelo OpenAI usado (gpt-4o, gpt-4o-mini)
+- `config.model`: modelo OpenAI usado (gpt-6-luna, gpt-5.4-mini)
 - `config.temperature`: 0.0-1.0
 - `config.instructions`: prompt sistema (Liquid template, até 25.000 chars; o servidor recusa acima disso)
 - `config.activation_label`: etiqueta que ativa o agente na conversa (única por conta)
@@ -356,7 +356,7 @@ mandar). Detalhes em `lionchat://docs/best-practices`.
 
 ### Endpoints `lionchat_reports_*` retornam métricas em SEGUNDOS por padrão
 
-- `avg_first_response_time`: tempo médio em segundos até primeira resposta humana
+- `avg_first_response_time`: tempo médio em segundos até a primeira resposta, do agente de IA ou de uma pessoa (por atendente, só a pessoa)
 - `avg_resolution_time`: tempo médio em segundos até resolução
 - `conversations_count`: contagem absoluta
 - `incoming_messages_count`: contagem absoluta

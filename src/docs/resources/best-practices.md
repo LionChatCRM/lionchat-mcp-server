@@ -185,17 +185,19 @@ Travas que valem conhecer (não dá pra desligar):
 
 ### Lista real de modelos (`config.model`)
 
-Estes são os 19 valores que o seletor de modelo do painel oferece (`ModelSelector.vue`). Só recomende
+Estes são os 12 valores que o seletor de modelo do painel oferece (`ModelSelector.vue`). Só recomende
 valores desta lista:
 
 | Faixa | Modelos |
 |---|---|
-| Econômicos / rápidos | `gpt-4.1-nano`, `gpt-4o-mini`, `gpt-4.1-mini`, `gpt-5.4-nano`, `gpt-5.4-mini` |
-| Intermediários | `gpt-4o`, `gpt-4.1`, `gpt-5-mini`, `gpt-5.4` |
-| Raciocínio | `o3-mini`, `o4-mini` |
-| Premium | `gpt-5`, `gpt-5.2`, `gpt-5.5`, `gpt-5.6-luna`, `gpt-5.6-terra`, `gpt-5.6-sol`, `gpt-6-sol`, `o1`, `o3` |
+| Econômicos / rápidos | `gpt-6-luna`, `gpt-5.4-nano`, `gpt-5.4-mini` |
+| Intermediários | `gpt-5.2`, `gpt-5.4` |
+| Premium | `gpt-5.5`, `gpt-5.6-luna`, `gpt-5.6-terra`, `gpt-5.6-sol`, `gpt-6-sol` |
 | Custo-benefício (nova geração) | `gpt-6-luna` — US$ 0,10/0,50 por 1M tokens, raciocínio, sem temperatura; liberado em 23/09/2026 |
 | Lançamentos de 17/11/2026 | `gpt-6.2-sol` — US$ 2/10 por 1M tokens, o mais novo da linha Sol; `gpt-6.1-terra` — US$ 1/5 por 1M tokens, mais lento por resposta (raciocina em todo pedido). Os dois sem temperatura |
+
+**Modelos que a OpenAI desligou** (`gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini`, `gpt-4.1-nano`, `o1`, `o3-mini`, `o4-mini`): quem
+ainda os tem gravados responde pelo `gpt-5.4-mini` sozinho. Não recomende nem grave esses nomes.
 
 **`GPT-5.2 Pro` não existe.** O valor válido é `gpt-5.2`, sem "Pro".
 
