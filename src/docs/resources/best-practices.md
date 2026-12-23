@@ -131,6 +131,27 @@ Pra reativar: `paused=false`. Toggle é auditado (`audited only: [:paused]`).
 
 O `config` DEVE ser enviado como **objeto** (ex.: `config: { disabled_tools: [...] }`), NUNCA como string/texto. Se vier em formato errado, o backend retorna **422** (não salva ignorando em silêncio). O update do `config` é **merge parcial** — mandar só o subset que muda (ex.: só `disabled_tools`) preserva os demais campos.
 
+## Servidor MCP: o AI Agente consulta um sistema do cliente (2026-12-23)
+
+O AI Agente pode **consultar** (nunca criar, alterar ou apagar) um sistema do cliente que tenha servidor MCP. O recurso precisa estar liberado
+na conta; sem isso a aba não aparece e as duas ferramentas devolvem 404.
+
+**Por este conector dá só para VER.** Oriente a pessoa a fazer pela tela:
+1. AI Agente → Ferramentas → aba **Servidores MCP** → Adicionar servidor (endereço https e como ele libera o acesso; aceitar o aviso da LGPD).
+2. Ler e aprovar cada ferramenta. Em cada campo, escolher quem preenche: a IA, pela conversa, ou o sistema (telefone, e-mail, nome, CPF da ficha).
+3. AI Agente → Cenários → **Ferramentas disponíveis** → "Consultas em outros sistemas": ligar no agente (até 10).
+4. Na instrução ou no cenário, dizer QUANDO consultar (ex.: "se perguntarem do pedido, consulte o ERP antes de responder").
+
+| A pessoa diz | Verifique |
+|---|---|
+| "A IA não consulta" | Ferramenta aprovada (`review_state: approved`), ligada no agente (`tool_ids`) e a instrução diz quando usar |
+| "Parou de consultar" | `changed` = o sistema mudou a ferramenta: ler e aprovar de novo. `missing` = ele não oferece mais. `status: error` = ver `last_error` |
+| "No Playground não funciona" | O teste não consulta o sistema de fora. Teste numa conversa de verdade |
+
+- Limites: 2 consultas por ferramenta e 3 por resposta; 15 segundos cada; 3 falhas seguidas pausam o servidor por 5 minutos.
+- **CPF, nome e e-mail da ficha não provam identidade**: o cliente pode ter informado na conversa. Só o telefone do WhatsApp é confirmado.
+- Nunca peça a chave ou a senha do sistema na conversa: ela é digitada na tela e não volta a aparecer.
+
 ## AI Agente roteando por TIME (novo 2026-08-03)
 
 O AI Agente ganhou 3 ferramentas de time: **Listar Times**, **Mover para Time** e **Tirar do Time**.

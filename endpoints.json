@@ -31129,6 +31129,48 @@
   ]
  },
  {
+  "id": "lionchat_captain_mcp_servers_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/captain/mcp_servers",
+  "title": "Listar servidores MCP da IA",
+  "description": "SÓ LEITURA. Servidores MCP (sistemas do próprio cliente) que o AI Agente pode CONSULTAR, com as ferramentas já aprovadas em cada um. Não confundir com este conector: aqui é a IA de atendimento consultando um sistema de fora. Cadastrar, aprovar, ligar no agente e excluir é SÓ pela tela (AI Agente → Ferramentas → Servidores MCP), porque exige ler a ferramenta e aceitar o envio de dados (LGPD). 404 = o recurso não está liberado na conta.",
+  "category": "Assistentes",
+  "params": [],
+  "returns": "{ payload: [{ id, title, host (só o domínio), auth_type (none|bearer|header|oauth), status (pending|connected|error), last_error, last_checked_at, has_credential, logged_in, tools: [{ id, name, title, description, review_state (approved|changed|missing), system_fields, fields }] }], system_sources }. Nunca traz o endereço completo nem a credencial.",
+  "common_use_cases": [
+   "Descobrir por que a IA parou de consultar um sistema (status error, ou ferramenta changed/missing esperando nova aprovação)",
+   "Ver quais sistemas externos a IA pode consultar"
+  ],
+  "related_tools": [
+   "lionchat_captain_assistant_mcp_tools_show",
+   "lionchat_captain_assistants_tools"
+  ]
+ },
+ {
+  "id": "lionchat_captain_assistant_mcp_tools_show",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/mcp_tools",
+  "title": "Ferramentas MCP ligadas num agente de IA",
+  "description": "SÓ LEITURA. Quais ferramentas de servidor MCP estão ligadas neste AI Agente. Cruze os ids com lionchat_captain_mcp_servers_list. Ligar e desligar é só pela tela (Cenários → Ferramentas disponíveis → Consultas em outros sistemas). 404 = recurso não liberado na conta ou agente inexistente.",
+  "category": "Assistentes",
+  "params": [
+   {
+    "name": "assistant_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do AI Agente"
+   }
+  ],
+  "returns": "{ tool_ids: [ids], limit: 10 }",
+  "common_use_cases": [
+   "Conferir se a consulta está ligada no agente certo"
+  ],
+  "related_tools": [
+   "lionchat_captain_mcp_servers_list"
+  ]
+ },
+ {
   "id": "lionchat_captain_call_agents_list",
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/captain/call_agents",
