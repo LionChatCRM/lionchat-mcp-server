@@ -18116,7 +18116,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/google_calendar/update_readonly_calendars",
   "title": "Atualizar Calendarios Somente Leitura",
-  "description": "Define os calendarios somente-leitura sincronizados.",
+  "description": "Define os calendarios extras (somente leitura) que aparecem na agenda. A lista enviada SUBSTITUI a anterior: calendario que ficar de fora deixa de aparecer. O calendario PRINCIPAL da conexao e descartado da lista sem erro (ele ja sincroniza; como extra, os eventos sairiam em dobro). Calendario ja compartilhado com um agente devolve 422.",
   "category": "Google Calendar",
   "params": [
    {
@@ -37376,7 +37376,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/search/articles",
   "title": "Buscar Artigos da Base de Conhecimento",
-  "description": "Busca por texto nos artigos dos portais (central de ajuda) da conta — irmã de search/conversations, contacts e messages. 15 por página. Termos muito curtos devolvem lista vazia. since/until (timestamp UNIX em segundos) filtram por updated_at do artigo e só valem com a 'Busca avançada' ligada na conta. Desde 15/11/2026: numero de 1 ou 2 digitos sozinho e texto abaixo do piso NAO procuram — lista vazia com articles_min_term: true (nao quer dizer que nao existe). Artigos acham as palavras em qualquer ordem (nao viraram frase unica).",
+  "description": "Busca por texto nos artigos dos portais (central de ajuda) da conta — irmã de search/conversations, contacts e messages. 15 por página. Termos muito curtos devolvem lista vazia. since/until (timestamp UNIX em segundos) filtram por updated_at do artigo e só valem com a 'Busca avançada' ligada na conta. Desde 15/11/2026: numero de 1 ou 2 digitos sozinho e texto abaixo do piso NAO procuram — lista vazia com articles_min_term: true (nao quer dizer que nao existe). FRASE UNICA (desde 24/12/2026): 'q' e procurado INTEIRO, junto e na ordem, no titulo, na descricao ou no texto do artigo (acento, maiuscula e formatacao nao contam). Nao mande palavras soltas. Vem primeiro quem casa no titulo.",
   "category": "Busca",
   "params": [
    {
