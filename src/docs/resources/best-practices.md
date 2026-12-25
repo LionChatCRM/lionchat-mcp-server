@@ -131,6 +131,27 @@ Pra reativar: `paused=false`. Toggle é auditado (`audited only: [:paused]`).
 
 O `config` DEVE ser enviado como **objeto** (ex.: `config: { disabled_tools: [...] }`), NUNCA como string/texto. Se vier em formato errado, o backend retorna **422** (não salva ignorando em silêncio). O update do `config` é **merge parcial** — mandar só o subset que muda (ex.: só `disabled_tools`) preserva os demais campos.
 
+## Servidor MCP: o AI Agente consulta um sistema do cliente (2026-12-23)
+
+O AI Agente pode **consultar** (nunca criar, alterar ou apagar) um sistema do cliente que tenha servidor MCP. O recurso precisa estar liberado
+na conta; sem isso a aba não aparece e as duas ferramentas devolvem 404.
+
+**Por este conector dá só para VER.** Oriente a pessoa a fazer pela tela:
+1. AI Agente → Ferramentas → aba **Servidores MCP** → Adicionar servidor (endereço https e como ele libera o acesso; aceitar o aviso da LGPD).
+2. Ler e aprovar cada ferramenta. Em cada campo, escolher quem preenche: a IA, pela conversa, ou o sistema (telefone, e-mail, nome, CPF da ficha).
+3. AI Agente → Cenários → **Ferramentas disponíveis** → "Consultas em outros sistemas": ligar no agente (até 10).
+4. Na instrução ou no cenário, dizer QUANDO consultar (ex.: "se perguntarem do pedido, consulte o ERP antes de responder").
+
+| A pessoa diz | Verifique |
+|---|---|
+| "A IA não consulta" | Ferramenta aprovada (`review_state: approved`), ligada no agente (`tool_ids`) e a instrução diz quando usar |
+| "Parou de consultar" | `changed` = o sistema mudou a ferramenta: ler e aprovar de novo. `missing` = ele não oferece mais. `status: error` = ver `last_error` |
+| "No Playground não funciona" | O teste não consulta o sistema de fora. Teste numa conversa de verdade |
+
+- Limites: 2 consultas por ferramenta e 3 por resposta; 15 segundos cada; 3 falhas seguidas pausam o servidor por 5 minutos.
+- **CPF, nome e e-mail da ficha não provam identidade**: o cliente pode ter informado na conversa. Só o telefone do WhatsApp é confirmado.
+- Nunca peça a chave ou a senha do sistema na conversa: ela é digitada na tela e não volta a aparecer.
+
 ## AI Agente roteando por TIME (novo 2026-08-03)
 
 O AI Agente ganhou 3 ferramentas de time: **Listar Times**, **Mover para Time** e **Tirar do Time**.
@@ -164,17 +185,19 @@ Travas que valem conhecer (não dá pra desligar):
 
 ### Lista real de modelos (`config.model`)
 
-Estes são os 19 valores que o seletor de modelo do painel oferece (`ModelSelector.vue`). Só recomende
+Estes são os 12 valores que o seletor de modelo do painel oferece (`ModelSelector.vue`). Só recomende
 valores desta lista:
 
 | Faixa | Modelos |
 |---|---|
-| Econômicos / rápidos | `gpt-4.1-nano`, `gpt-4o-mini`, `gpt-4.1-mini`, `gpt-5.4-nano`, `gpt-5.4-mini` |
-| Intermediários | `gpt-4o`, `gpt-4.1`, `gpt-5-mini`, `gpt-5.4` |
-| Raciocínio | `o3-mini`, `o4-mini` |
-| Premium | `gpt-5`, `gpt-5.2`, `gpt-5.5`, `gpt-5.6-luna`, `gpt-5.6-terra`, `gpt-5.6-sol`, `gpt-6-sol`, `o1`, `o3` |
+| Econômicos / rápidos | `gpt-6-luna`, `gpt-5.4-nano`, `gpt-5.4-mini` |
+| Intermediários | `gpt-5.2`, `gpt-5.4` |
+| Premium | `gpt-5.5`, `gpt-5.6-luna`, `gpt-5.6-terra`, `gpt-5.6-sol`, `gpt-6-sol` |
 | Custo-benefício (nova geração) | `gpt-6-luna` — US$ 0,10/0,50 por 1M tokens, raciocínio, sem temperatura; liberado em 23/09/2026 |
 | Lançamentos de 17/11/2026 | `gpt-6.2-sol` — US$ 2/10 por 1M tokens, o mais novo da linha Sol; `gpt-6.1-terra` — US$ 1/5 por 1M tokens, mais lento por resposta (raciocina em todo pedido). Os dois sem temperatura |
+
+**Modelos que a OpenAI desligou** (`gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini`, `gpt-4.1-nano`, `o1`, `o3-mini`, `o4-mini`): quem
+ainda os tem gravados responde pelo `gpt-5.4-mini` sozinho. Não recomende nem grave esses nomes.
 
 **`GPT-5.2 Pro` não existe.** O valor válido é `gpt-5.2`, sem "Pro".
 
@@ -1258,3 +1281,99 @@ inclusive o que fluxos e campanhas já enviaram. Confirme antes.
 
 **Foto** — `lionchat_inboxes_waha_groups_update_3` troca; `lionchat_inboxes_waha_groups_destroy` remove
 (no WhatsApp e na lista de conversas do LionChat).
+
+## Meta por caixa de WhatsApp: token de anúncios e pixel, do começo ao fim (2026-12-23)
+
+Conta com várias empresas (uma por WhatsApp) pode dar a cada caixa, oficial ou QR Code, o próprio **token de anúncios** (lê
+o nome da campanha, do conjunto e do anúncio) e o próprio **pixel** (recebe também as conversões). São duas coisas separadas:
+dá para configurar só uma. A integração da conta continua sendo a principal; caixa sem nada configurado usa a da conta.
+**Conta com uma empresa só não precisa disto:** use `lionchat_meta_lead_ads_token` e `lionchat_meta_pixel_integrations_create`.
+
+No painel: Configurações > Integrações > "Meta Ads: Leads forms & Atribuição" (token) ou "Meta Conversions API" (pixel), bloco
+"Por caixa de WhatsApp"; ou a aba "Integrações" da própria caixa.
+
+**O que você faz e o que a pessoa faz.** Gerar o token e copiar o número do pixel só dá para fazer no site da Meta, pela
+pessoa. Gravar, testar, ligar, desligar e remover você faz pelas ferramentas. Conduza um passo por vez. O token colado na
+conversa fica no histórico dela: avise, e ofereça colar direto no painel se a pessoa preferir. Nunca repita o token na resposta.
+
+### 1. Escolher a caixa
+
+`lionchat_meta_inbox_integrations_list` traz `inbox_id`, nome, número e a situação de cada WhatsApp. `ads.has_token: false` ou
+`pixel.configured: false` = usa o da conta. Confirme nome e número com a pessoa antes de gravar.
+
+### 2. Token de anúncios (só administrador do LionChat)
+
+Passe estes passos à pessoa, na empresa da Meta DONA dos anúncios daquele WhatsApp:
+
+1. **Criar o aplicativo** (uma vez por empresa; se já tem um, pule): https://developers.facebook.com/apps/ > Criar aplicativo,
+   nome (ex.: LionChat Anúncios), caso de uso de criar e gerenciar anúncios com a API de Marketing, selecionar a empresa.
+   Não precisa de análise da Meta.
+2. **Usuário do sistema:** https://business.facebook.com/settings/system-users > Adicionar, nome (ex.: LionChat), função
+   Funcionário. Se a Meta disser que chegou ao limite, use um usuário que já existe, **sem clicar em "Anular tokens"** (isso
+   derruba as outras integrações que usam esse usuário).
+3. **Contas de anúncios:** com o usuário selecionado, Atribuir ativos > Contas de anúncios, marcar todas as contas da empresa.
+4. **Ligar o usuário ao aplicativo:** https://business.facebook.com/settings/apps > selecionar o aplicativo > Atribuir pessoas
+   > escolher o usuário > ativar "Desenvolver app".
+5. **Gerar token:** voltar aos Usuários do sistema > Gerar token > o aplicativo, validade **Nunca**, permissão **ads_read**.
+   Apareceu "Nenhuma permissão disponível"? Falta o passo 4.
+6. **Copiar na hora:** a Meta mostra o token uma vez só.
+
+Os nomes dos botões podem variar um pouco na Meta. Depois, com o token em mãos:
+
+1. Teste ANTES de gravar: `lionchat_meta_inbox_integrations_ads_test` com `ads_access_token`.
+2. Deu `ok`: grave com `lionchat_meta_inbox_integrations_ads_update`.
+3. Confira o gravado: o mesmo teste **sem** `ads_access_token`. Ele também acerta a situação mostrada na tela (`ads_status`).
+
+| `data.status` | O que significa | O que fazer |
+|---|---|---|
+| `ok` com `campaign_name` | Leu um anúncio que trouxe lead para esta caixa | Pronto |
+| `ok` com `ad_accounts` | A caixa não tem lead de anúncio nos últimos 30 dias; o token alcança essas contas | Confirme com a pessoa se são as contas desta empresa |
+| `no_access` | Token válido, mas não lê os anúncios desta caixa | Passo 3 na empresa certa: a conta que roda esses anúncios |
+| `no_accounts` | Token válido, sem nenhuma conta de anúncios | Passo 3 |
+| `invalid` | Inválido ou vencido | Gerar outro (passo 5) |
+| `unknown` | A Meta não respondeu a tempo | Testar de novo; não conclua nada |
+
+Vale para os **próximos** leads: os antigos não são reprocessados (diferente do token da conta).
+
+### 3. Pixel (administrador ou "Integrações de Marketing")
+
+A pessoa pega na Meta:
+
+1. https://business.facebook.com/events_manager2 > escolher o pixel desta empresa e copiar o número.
+2. Aba Configurações > API de Conversões > **Gerar token de acesso**, dentro DESSE pixel. Não precisa criar aplicativo. Se o
+   botão não aparecer, quem tem acesso de desenvolvedor na empresa precisa gerar.
+3. Opcional: o código da aba "Testar eventos". Enquanto vale (5 minutos ou 5 envios), os envios não contam nas campanhas.
+
+O token do pixel e o de anúncios são diferentes; não troque um pelo outro. Depois:
+
+1. `lionchat_meta_inbox_integrations_pixel_update` com `pixel_id`, `pixel_access_token` e, se houver, `test_event_code`. O
+   envio nasce desligado, e trocar o número ou o token desliga de novo.
+2. `lionchat_meta_inbox_integrations_pixel_test`: envia um evento de teste **de verdade**. `ok: true` = a Meta aceitou e o envio
+   LIGA sozinho.
+3. Confira com `lionchat_meta_inbox_integrations_show`: `pixel.enabled: true` e `last_success_at` preenchido.
+
+- `502` com `ok: false`: a Meta recusou; o motivo vem em `response.error`. Código 100 com subcódigo 33 = o token não é desse
+  pixel, ou o número está errado. 190 = token inválido ou vencido.
+- `pixel_in_ad_account: false`: a Meta aceitou, mas o pixel não é da conta de anúncios que traz os leads desta caixa, e a venda
+  pode não contar na campanha. Confira se é o pixel da empresa certa. `null` = não deu para saber; não é problema.
+- `reads_ads: false` na caixa: ninguém lê os anúncios dela. No QR Code, a venda chega à Meta como venda de site. Configure o
+  token de anúncios (passo 2).
+- Ligar e desligar depois: `pixel_update` com `enabled`. Só liga se a Meta já aceitou um envio desse par (`last_success_at`).
+- `pixel.last_failure_reason` e `failed_count` mostram as recusas dos envios reais.
+
+### 4. O que esperar depois
+
+- A conversão vai para o pixel do funil (ou da conta) **e** para o da caixa. Mesmo pixel nos dois = uma vez só.
+- Quais eventos enviar continua escolhido no **funil** (`lionchat_funnels_meta_events_config`). Pixel na caixa sem evento ligado
+  no funil não envia nada ao mover card.
+- O histórico do funil (`lionchat_funnels_meta_capi_events_list`) mostra cada envio, inclusive o da caixa.
+- Um pixel por conta de anúncios: dois pixels da mesma conta podem contar a venda duas vezes.
+
+### 5. Remover
+
+`lionchat_meta_inbox_integrations_ads_destroy` e `..._pixel_destroy` (confirme antes). A caixa volta a usar a integração da
+conta. O histórico fica.
+
+**Erros comuns às ferramentas:** `401` = falta permissão (o token de anúncios é só de administrador); `404` = a caixa não é de
+WhatsApp, está desativada ou não é desta conta; `422` = número ou token em formato inválido; `503` = esta instalação ainda não
+tem a função; `429` = muitos testes seguidos, espere um pouco.

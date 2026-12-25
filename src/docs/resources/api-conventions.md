@@ -484,14 +484,15 @@ inteiro, como está e na ordem: `q=maria silva` acha "Maria Silva Santos"; NÃO 
 da Silva" (nome no meio) nem "Silva Maria" (ordem trocada). Não monte `q` com palavras soltas
 esperando E. Mande o trecho que você espera ver escrito, ou só o primeiro nome / só o sobrenome.
 Telefone com espaço, traço ou parênteses é um número só (`62 99999-1234`). Frase com letra E número
-(`maria 2026`) procura só o texto; a comparação "só pelos dígitos" vale quando toda palavra tem número.
+(`maria 2026`, `ana446@empresa.com`, `LC-2026`) procura só o texto, inteiro. A comparação "só pelos dígitos" vale
+apenas quando não há nenhuma letra (telefone, CPF, CNPJ). A busca lê o conteúdo dos campos, nunca o nome deles.
 
 **Vários trechos com E:** só pela lista `q[]` da API direta (`q[]=maria&q[]=silva`), cap de 5 itens —
 cada item é uma frase e todos precisam bater (cada um mantém seu OU entre campos). As ferramentas
 `lionchat_search_*` do conector mandam `q` como TEXTO (uma frase): para achar "Maria Aparecida da
 Silva" por elas, busque só `maria` ou só `silva` e confira o nome completo nos resultados.
 
-Artigos (`/search/articles`) são a exceção: continuam achando as palavras em qualquer ordem.
+Artigos (`/search/articles`) também: o trecho digitado, junto e na ordem, no título, na descrição ou no texto.
 
 **PISO E NÚMERO CURTO — leia antes de concluir "não existe".**
 

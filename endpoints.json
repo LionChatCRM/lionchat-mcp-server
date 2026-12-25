@@ -16097,6 +16097,13 @@
     "location": "body",
     "required": false,
     "description": "Tempo de checagem da resolução, em SEGUNDOS (novo 23/07): a conversa precisa ficar resolvida por N segundos para o SLA selar o resultado final — reaberta dentro da janela, os relógios continuam do ponto original (fecha a brecha do resolve-reabre). Null/ausente = sela na hora (comportamento antigo). Ex.: 1800 = 30 minutos."
+   },
+   {
+    "name": "frt_from_assignment",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "false (padrão): a 1ª resposta do agente de IA OU de uma pessoa cumpre o prazo, contado da criação da conversa. true: só a resposta de uma pessoa cumpre, contada de quando a conversa é atribuída a um agente. Quando a IA passa a conversa para a equipe, a despedida dela não é resposta: use também next_response_time_threshold para cobrar a equipe."
    }
   ],
   "returns": "política SLA criado (com novo ID)",
@@ -16195,6 +16202,13 @@
     "location": "body",
     "required": false,
     "description": "Tempo de checagem da resolução, em SEGUNDOS (novo 23/07): a conversa precisa ficar resolvida por N segundos para o SLA selar o resultado final — reaberta dentro da janela, os relógios continuam do ponto original (fecha a brecha do resolve-reabre). Null/ausente = sela na hora (comportamento antigo). Ex.: 1800 = 30 minutos."
+   },
+   {
+    "name": "frt_from_assignment",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "false (padrão): a 1ª resposta do agente de IA OU de uma pessoa cumpre o prazo, contado da criação da conversa. true: só a resposta de uma pessoa cumpre, contada de quando a conversa é atribuída a um agente. Quando a IA passa a conversa para a equipe, a despedida dela não é resposta: use também next_response_time_threshold para cobrar a equipe."
    }
   ],
   "returns": "política SLA atualizado",
@@ -16235,7 +16249,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/applied_slas",
   "title": "Listar SLAs Aplicados",
-  "description": "Lista os SLAs ESTOURADOS (conversas que furaram o SLA), paginado. ENTERPRISE-only, exige Admin.",
+  "description": "Lista os SLAs ESTOURADOS (conversas que furaram o SLA), paginado. ENTERPRISE-only, administrador ou cargo com \"Gerenciar relatorios\".",
   "category": "SLA",
   "params": [
    {
@@ -16342,7 +16356,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/applied_slas/download",
   "title": "Exportar SLAs",
-  "description": "Exporta CSV das conversas que estouraram SLA. ENTERPRISE-only, Admin. ARQUIVO GRANDE (27/11/2026): até 2.000 linhas a resposta é o CSV na hora, como sempre. Acima disso o arquivo é gerado em segundo plano e a resposta é 202 com {id, status, rows_done, rows_total, status_url} em vez do CSV: consulte com lionchat_data_exports_show (a cada ~30 s; arquivo de dezenas de milhares de linhas leva alguns minutos) e, com status completed e file_available true, baixe com lionchat_data_exports_download. Não repita o pedido enquanto espera: o mesmo pedido devolve a mesma exportação. Diga à pessoa que o arquivo está sendo preparado e que ela também recebe o aviso em Notificações.",
+  "description": "Exporta CSV das conversas que estouraram SLA. ENTERPRISE-only, administrador ou cargo com \"Gerenciar relatorios\". ARQUIVO GRANDE (27/11/2026): até 2.000 linhas a resposta é o CSV na hora, como sempre. Acima disso o arquivo é gerado em segundo plano e a resposta é 202 com {id, status, rows_done, rows_total, status_url} em vez do CSV: consulte com lionchat_data_exports_show (a cada ~30 s; arquivo de dezenas de milhares de linhas leva alguns minutos) e, com status completed e file_available true, baixe com lionchat_data_exports_download. Não repita o pedido enquanto espera: o mesmo pedido devolve a mesma exportação. Diga à pessoa que o arquivo está sendo preparado e que ela também recebe o aviso em Notificações.",
   "category": "SLA",
   "params": [
    {
@@ -18102,7 +18116,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/google_calendar/update_readonly_calendars",
   "title": "Atualizar Calendarios Somente Leitura",
-  "description": "Define os calendarios somente-leitura sincronizados.",
+  "description": "Define os calendarios extras (somente leitura) que aparecem na agenda. A lista enviada SUBSTITUI a anterior: calendario que ficar de fora deixa de aparecer. O calendario PRINCIPAL da conexao e descartado da lista sem erro (ele ja sincroniza; como extra, os eventos sairiam em dobro). Calendario ja compartilhado com um agente devolve 422.",
   "category": "Google Calendar",
   "params": [
    {
@@ -26052,7 +26066,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/meta_pixel_integrations",
   "title": "Criar Integração Meta CAPI",
-  "description": "Conecta um pixel da Meta (CAPI). Nasce desativado (enabled=false) — após test_event com sucesso, ativa sozinho. ADMIN-ONLY. Evento de checkout: nome atual é 'begin_checkout' (antigo InitiateCheckout). Pixel de FUNIL (09/11/2026): com funnel_id, o funil usa SO esse registro; criar com pixel_id vazio deixa o funil SEM Pixel (nasce desligado e nao envia nada, nao cai no Pixel da conta). O Pixel da CONTA (sem funnel_id) continua exigindo pixel_id e token.",
+  "description": "Conecta um pixel da Meta (CAPI). Nasce desativado (enabled=false) — após test_event com sucesso, ativa sozinho. ADMIN-ONLY. Evento de checkout: nome atual é 'begin_checkout' (antigo InitiateCheckout). Pixel de FUNIL (09/11/2026): com funnel_id, o funil usa SO esse registro; criar com pixel_id vazio deixa o funil SEM Pixel (nasce desligado e nao envia nada, nao cai no Pixel da conta). O Pixel da CONTA (sem funnel_id) continua exigindo pixel_id e token. Pixel de UM WhatsApp: use lionchat_meta_inbox_integrations_pixel_update.",
   "category": "Integracoes",
   "params": [
    {
@@ -26089,7 +26103,8 @@
    "Configurar rastreamento de conversões da Meta"
   ],
   "related_tools": [
-   "lionchat_meta_pixel_integrations_test_event"
+   "lionchat_meta_pixel_integrations_test_event",
+   "lionchat_meta_inbox_integrations_pixel_update"
   ]
  },
  {
@@ -26209,6 +26224,240 @@
    "Continuar testando após expirar"
   ],
   "related_tools": []
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations",
+  "title": "Listar Meta por Caixa de WhatsApp",
+  "description": "Lista as caixas de WhatsApp da conta com a integração da Meta PRÓPRIA de cada uma: token de anúncios (ads.has_token, ads.status) e pixel (pixel.configured, pixel_id, enabled, last_success_at). Sem nada na caixa, ela usa a integração da conta. Token nunca é devolvido. Administrador ou Integrações de Marketing. 503 = ainda não disponível nesta instalação. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
+  "category": "Integracoes",
+  "params": [],
+  "returns": "{data:[{inbox_id,name,ads,pixel,reads_ads}], meta:{account_has_pixel}}",
+  "common_use_cases": [
+   "Ver quais WhatsApps têm pixel ou token próprio"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_show",
+   "lionchat_meta_inbox_integrations_ads_test",
+   "lionchat_meta_inbox_integrations_ads_update",
+   "lionchat_meta_inbox_integrations_pixel_update",
+   "lionchat_meta_inbox_integrations_pixel_test"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_show",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}",
+  "title": "Ver Meta de uma Caixa",
+  "description": "Integração da Meta de uma caixa de WhatsApp. Token nunca é devolvido.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "{inbox_id, ads, pixel, reads_ads, account_has_pixel}",
+  "common_use_cases": [
+   "Conferir a situação de um WhatsApp"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_ads_update",
+  "method": "PATCH",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/ads",
+  "title": "Gravar Token de Anúncios da Caixa",
+  "description": "Grava o token que lê campanha, conjunto e anúncio dos leads DESTA caixa (empresa própria na Meta). SÓ ADMINISTRADOR. Vazio mantém o atual; para tirar use ads_destroy. Vale para os próximos leads. Antes de gravar, teste com ads_test passando o ads_access_token; depois de gravar, rode ads_test sem token. A pessoa gera o token na Meta: aplicativo da empresa, usuário do sistema (Funcionário) com as contas de anúncios atribuídas e com \"Desenvolver app\" no aplicativo, Gerar token com validade Nunca e ads_read. Nunca repita o token na resposta. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   },
+   {
+    "name": "ads_access_token",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Token de usuário do sistema da empresa, com ads_read"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "WhatsApp cujos anúncios ficam em outra empresa da Meta"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_ads_test",
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_ads_destroy",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/ads",
+  "title": "Remover Token de Anúncios da Caixa",
+  "description": "Remove o token da caixa, que volta a usar o da conta. SÓ ADMINISTRADOR. DESTRUTIVO: confirme antes.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "Voltar a usar o token da conta"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_ads_test",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/test_ads",
+  "title": "Testar Token de Anúncios da Caixa",
+  "description": "Pergunta à Meta na hora. Sem ads_access_token testa o guardado e acerta a situação dele. data.status: ok (leu), no_access (válido, mas não lê os anúncios desta caixa), no_accounts (não alcança conta de anúncios), invalid (inválido ou vencido), unknown (não deu para conferir). SÓ ADMINISTRADOR. Com ads_access_token testa sem gravar. ok com ad_accounts (sem campaign_name) = a caixa não tem lead de anúncio em 30 dias; confirme se as contas são da empresa certa. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   },
+   {
+    "name": "ads_access_token",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Token a testar sem gravar; ausente testa o guardado"
+   }
+  ],
+  "returns": "{data:{status,campaign_name?,ad_accounts?}, ads_status}",
+  "common_use_cases": [
+   "Descobrir por que o nome da campanha não aparece"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_ads_update",
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_pixel_update",
+  "method": "PATCH",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/pixel",
+  "title": "Gravar Pixel da Caixa",
+  "description": "Grava o pixel que recebe também as conversões dos leads DESTA caixa (além do pixel do funil ou da conta). Trocar pixel_id ou token DESLIGA o envio até pixel_test passar. enabled liga ou desliga, e só liga com um envio já aceito. Mande só o que muda. O token do pixel sai do Gerenciador de Eventos > o pixel > Configurações > API de Conversões > Gerar token de acesso (não é o token de anúncios). Rode pixel_test em seguida: sem ele o envio não liga. Passo a passo completo (o que clicar na Meta e como conferir): lionchat://docs/best-practices, seção \"Meta por caixa de WhatsApp\".",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   },
+   {
+    "name": "pixel_id",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Número do pixel"
+   },
+   {
+    "name": "pixel_access_token",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Token gerado NESSE pixel; vazio mantém o atual"
+   },
+   {
+    "name": "test_event_code",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Código de teste (vale 5 min ou 5 eventos)"
+   },
+   {
+    "name": "enabled",
+    "type": "boolean",
+    "location": "body",
+    "required": false,
+    "description": "Ligar ou desligar o envio desta caixa"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "WhatsApp de empresa com pixel próprio"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_pixel_test",
+   "lionchat_meta_inbox_integrations_show"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_pixel_destroy",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/pixel",
+  "title": "Remover Pixel da Caixa",
+  "description": "Remove o pixel da caixa; as conversões seguem só para o do funil ou da conta. O histórico fica. DESTRUTIVO: confirme antes.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "a caixa",
+  "common_use_cases": [
+   "Parar a cópia para o pixel da caixa"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_list"
+  ]
+ },
+ {
+  "id": "lionchat_meta_inbox_integrations_pixel_test",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/meta_inbox_integrations/{inbox_id}/test_pixel",
+  "title": "Testar Pixel da Caixa",
+  "description": "Envia um evento de teste ao pixel da caixa. 200 = a Meta aceitou e o envio liga; 502 = recusou, com o motivo em response.error. pixel_in_ad_account false = o pixel não é da conta de anúncios que traz os leads desta caixa. Código 100/33 = o token não é desse pixel; 190 = token inválido ou vencido. pixel_in_ad_account null = não deu para saber.",
+  "category": "Integracoes",
+  "params": [
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID da caixa de WhatsApp (oficial ou QR Code)"
+   }
+  ],
+  "returns": "{ok, response, pixel_in_ad_account}",
+  "common_use_cases": [
+   "Confirmar o pixel depois de gravar"
+  ],
+  "related_tools": [
+   "lionchat_meta_inbox_integrations_pixel_update",
+   "lionchat_meta_inbox_integrations_show"
+  ]
  },
  {
   "id": "lionchat_ga4_integrations_list",
@@ -28381,7 +28630,581 @@
    "Comparar desempenho de campanhas/criativos"
   ],
   "related_tools": [
-   "lionchat_journey_funnel_reports"
+   "lionchat_journey_funnel_reports",
+   "lionchat_lead_origin_reports_leads",
+   "lionchat_lead_origin_reports_by_utm"
+  ]
+ },
+ {
+  "id": "lionchat_lead_origin_reports_leads",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/lead_origin_reports/leads",
+  "title": "Lista de Leads por Origem",
+  "description": "SÓ LEITURA (22/12/2026). Lead por lead do relatório de Origem dos Leads: uma linha por conversa criada no período mais uma por contato sem conversa. Traz nome, telefone, origem, campanha, conjunto, anúncio, UTMs, tempo da 1ª resposta, responsável, situação, venda e valor. 25 por página: repita com o cursor devolvido e pare SÓ quando cursor vier null (página curta ou vazia com cursor não é o fim). 1ª resposta: agente de IA e pessoa contam igual, vale quem respondeu primeiro. Quem não é administrador recebe só os leads que pode abrir; use lionchat_lead_origin_reports_leads_count para saber quantos ficaram de fora. Para somar ou comparar, use os relatórios agregados; para a lista inteira em arquivo, lionchat_lead_origin_reports_leads_export.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Início ISO 8601 (padrão: 30 dias atrás). Tambem aceita unix e AAAA-MM-DD (dia inteiro no fuso da conta)."
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Fim ISO 8601 (padrão: agora). Tambem aceita unix e AAAA-MM-DD (ate 23:59:59 no fuso da conta)."
+   },
+   {
+    "name": "funnel_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por funil do Kanban"
+   },
+   {
+    "name": "platform",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por plataforma de origem. \"__none__\" = leads sem origem."
+   },
+   {
+    "name": "kind",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por tipo de origem Valores: paid_ad (no painel 'Anuncio (clique)'), lead_form ('Anuncio (formulario)'), organic, direct, referral, agendamento, formulario, manual. Para 'veio de anuncio' (clique + formulario) use `paid`."
+   },
+   {
+    "name": "paid",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Veio de anuncio pago? (25/10/2026). paid = clique no anuncio OU formulario do anuncio; not_paid = organico, direto, indicacao, pagina de agendamento, formulario do site; unknown = origem cadastrada a mao ou tipo desconhecido (nunca tratado como pago); unclassified = sem origem. Valor fora da lista e ignorado."
+   },
+   {
+    "name": "campaign",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por campanha (nome exato). Valor especial \"__none__\" = leads sem nome de campanha (todos, não só os de anúncio)."
+   },
+   {
+    "name": "adset",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por conjunto de anúncios (nome exato). Valor especial \"__none__\" = leads sem nome de conjunto."
+   },
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por caixa de entrada. Essencial em conta com mais de uma loja/unidade: sem ele o relatorio soma TODAS as caixas da conta. Leads orfaos (contato sem conversa nenhuma) saem da contagem quando este filtro esta ligado — eles nao pertencem a caixa nenhuma."
+   },
+   {
+    "name": "assignee_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra pelo responsavel (atendente) da conversa. Leads orfaos saem da contagem quando este filtro esta ligado — eles nao tem responsavel."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta as conversas: lead orfao (contato sem conversa) sai."
+   },
+   {
+    "name": "creative",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Nome exato do anúncio (criativo). \"__none__\" = leads sem esse nome."
+   },
+   {
+    "name": "won",
+    "type": "boolean",
+    "location": "query",
+    "required": false,
+    "description": "true = só os leads que viraram venda (card em Ganho)."
+   },
+   {
+    "name": "utm_key",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Nome da UTM para filtrar por utm_value: padrão (utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id) ou inventada pela empresa. As que existem saem de lionchat_lead_origin_reports_utm_keys."
+   },
+   {
+    "name": "utm_value",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Valor exato da utm_key. \"__none__\" = leads sem essa UTM."
+   },
+   {
+    "name": "cursor",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Cursor da página anterior, sem alterar. Mande com os MESMOS filtros."
+   }
+  ],
+  "returns": "{ payload: [{ contact_id, contact_name, contact_phone, origin: { platform, label, kind, campaign, adset, creative }, utms: { utm_source: ..., utm_inventada: ... }, first_response: { state (answered | none | unknown = respondida sem medição, histórico antigo | not_applicable = contato sem conversa), seconds }, assignee_name, status, inbox_name, won, won_value, created_at (unix), conversation_id }], cursor }. 422 com cursor ou utm_key inválidos.",
+  "common_use_cases": [
+   "Listar os leads de uma campanha com o tempo de 1ª resposta",
+   "Ver quais leads de uma origem viraram venda"
+  ],
+  "related_tools": [
+   "lionchat_lead_origin_reports"
+  ]
+ },
+ {
+  "id": "lionchat_lead_origin_reports_leads_count",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/lead_origin_reports/leads_count",
+  "title": "Total da Lista de Leads",
+  "description": "SÓ LEITURA. Quantos leads a lista tem com os filtros dados e quantos a pessoa não pode ver.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Início ISO 8601 (padrão: 30 dias atrás). Tambem aceita unix e AAAA-MM-DD (dia inteiro no fuso da conta)."
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Fim ISO 8601 (padrão: agora). Tambem aceita unix e AAAA-MM-DD (ate 23:59:59 no fuso da conta)."
+   },
+   {
+    "name": "funnel_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por funil do Kanban"
+   },
+   {
+    "name": "platform",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por plataforma de origem. \"__none__\" = leads sem origem."
+   },
+   {
+    "name": "kind",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por tipo de origem Valores: paid_ad (no painel 'Anuncio (clique)'), lead_form ('Anuncio (formulario)'), organic, direct, referral, agendamento, formulario, manual. Para 'veio de anuncio' (clique + formulario) use `paid`."
+   },
+   {
+    "name": "paid",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Veio de anuncio pago? (25/10/2026). paid = clique no anuncio OU formulario do anuncio; not_paid = organico, direto, indicacao, pagina de agendamento, formulario do site; unknown = origem cadastrada a mao ou tipo desconhecido (nunca tratado como pago); unclassified = sem origem. Valor fora da lista e ignorado."
+   },
+   {
+    "name": "campaign",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por campanha (nome exato). Valor especial \"__none__\" = leads sem nome de campanha (todos, não só os de anúncio)."
+   },
+   {
+    "name": "adset",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por conjunto de anúncios (nome exato). Valor especial \"__none__\" = leads sem nome de conjunto."
+   },
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por caixa de entrada. Essencial em conta com mais de uma loja/unidade: sem ele o relatorio soma TODAS as caixas da conta. Leads orfaos (contato sem conversa nenhuma) saem da contagem quando este filtro esta ligado — eles nao pertencem a caixa nenhuma."
+   },
+   {
+    "name": "assignee_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra pelo responsavel (atendente) da conversa. Leads orfaos saem da contagem quando este filtro esta ligado — eles nao tem responsavel."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta as conversas: lead orfao (contato sem conversa) sai."
+   },
+   {
+    "name": "creative",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Nome exato do anúncio (criativo). \"__none__\" = leads sem esse nome."
+   },
+   {
+    "name": "won",
+    "type": "boolean",
+    "location": "query",
+    "required": false,
+    "description": "true = só os leads que viraram venda (card em Ganho)."
+   },
+   {
+    "name": "utm_key",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Nome da UTM para filtrar por utm_value: padrão (utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id) ou inventada pela empresa. As que existem saem de lionchat_lead_origin_reports_utm_keys."
+   },
+   {
+    "name": "utm_value",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Valor exato da utm_key. \"__none__\" = leads sem essa UTM."
+   }
+  ],
+  "returns": "{ total_count, visible_count, hidden_count }",
+  "common_use_cases": [
+   "Saber o tamanho da lista antes de paginar"
+  ],
+  "related_tools": [
+   "lionchat_lead_origin_reports"
+  ]
+ },
+ {
+  "id": "lionchat_lead_origin_reports_utm_keys",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/lead_origin_reports/utm_keys",
+  "title": "UTMs do Período",
+  "description": "SÓ LEITURA. UTMs disponíveis para o relatório: as padrão e as que a empresa inventou e chegaram com os leads do período. UTM inventada aparece sozinha, sem cadastro.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Início ISO 8601 (padrão: 30 dias atrás). Tambem aceita unix e AAAA-MM-DD (dia inteiro no fuso da conta)."
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Fim ISO 8601 (padrão: agora). Tambem aceita unix e AAAA-MM-DD (ate 23:59:59 no fuso da conta)."
+   },
+   {
+    "name": "funnel_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por funil do Kanban"
+   },
+   {
+    "name": "platform",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por plataforma de origem. \"__none__\" = leads sem origem."
+   },
+   {
+    "name": "kind",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por tipo de origem Valores: paid_ad (no painel 'Anuncio (clique)'), lead_form ('Anuncio (formulario)'), organic, direct, referral, agendamento, formulario, manual. Para 'veio de anuncio' (clique + formulario) use `paid`."
+   },
+   {
+    "name": "paid",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Veio de anuncio pago? (25/10/2026). paid = clique no anuncio OU formulario do anuncio; not_paid = organico, direto, indicacao, pagina de agendamento, formulario do site; unknown = origem cadastrada a mao ou tipo desconhecido (nunca tratado como pago); unclassified = sem origem. Valor fora da lista e ignorado."
+   },
+   {
+    "name": "campaign",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por campanha (nome exato). Valor especial \"__none__\" = leads sem nome de campanha (todos, não só os de anúncio)."
+   },
+   {
+    "name": "adset",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por conjunto de anúncios (nome exato). Valor especial \"__none__\" = leads sem nome de conjunto."
+   },
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por caixa de entrada. Essencial em conta com mais de uma loja/unidade: sem ele o relatorio soma TODAS as caixas da conta. Leads orfaos (contato sem conversa nenhuma) saem da contagem quando este filtro esta ligado — eles nao pertencem a caixa nenhuma."
+   },
+   {
+    "name": "assignee_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra pelo responsavel (atendente) da conversa. Leads orfaos saem da contagem quando este filtro esta ligado — eles nao tem responsavel."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta as conversas: lead orfao (contato sem conversa) sai."
+   }
+  ],
+  "returns": "{ standard: [..], custom: [{ key, leads }] }",
+  "common_use_cases": [
+   "Descobrir quais UTMs a empresa usa antes de quebrar por uma delas"
+  ],
+  "related_tools": [
+   "lionchat_lead_origin_reports"
+  ]
+ },
+ {
+  "id": "lionchat_lead_origin_reports_by_utm",
+  "method": "GET",
+  "path": "/api/v2/accounts/{account_id}/lead_origin_reports/by_utm",
+  "title": "Leads por UTM",
+  "description": "SÓ LEITURA. Leads e vendas por valor de UMA UTM (padrão ou inventada). Devolve os 100 maiores valores, o resto somado (others) e os leads sem a UTM (none); a soma é sempre o total do relatório. A UTM vem da conversa, da visita ao site, do formulário público ou do agendamento, de até 90 dias antes do lead.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "utm_key",
+    "type": "string",
+    "location": "query",
+    "required": true,
+    "description": "Nome da UTM, ex.: utm_campaign ou utm_parceiro."
+   },
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Início ISO 8601 (padrão: 30 dias atrás). Tambem aceita unix e AAAA-MM-DD (dia inteiro no fuso da conta)."
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Fim ISO 8601 (padrão: agora). Tambem aceita unix e AAAA-MM-DD (ate 23:59:59 no fuso da conta)."
+   },
+   {
+    "name": "funnel_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por funil do Kanban"
+   },
+   {
+    "name": "platform",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por plataforma de origem. \"__none__\" = leads sem origem."
+   },
+   {
+    "name": "kind",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por tipo de origem Valores: paid_ad (no painel 'Anuncio (clique)'), lead_form ('Anuncio (formulario)'), organic, direct, referral, agendamento, formulario, manual. Para 'veio de anuncio' (clique + formulario) use `paid`."
+   },
+   {
+    "name": "paid",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Veio de anuncio pago? (25/10/2026). paid = clique no anuncio OU formulario do anuncio; not_paid = organico, direto, indicacao, pagina de agendamento, formulario do site; unknown = origem cadastrada a mao ou tipo desconhecido (nunca tratado como pago); unclassified = sem origem. Valor fora da lista e ignorado."
+   },
+   {
+    "name": "campaign",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por campanha (nome exato). Valor especial \"__none__\" = leads sem nome de campanha (todos, não só os de anúncio)."
+   },
+   {
+    "name": "adset",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por conjunto de anúncios (nome exato). Valor especial \"__none__\" = leads sem nome de conjunto."
+   },
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por caixa de entrada. Essencial em conta com mais de uma loja/unidade: sem ele o relatorio soma TODAS as caixas da conta. Leads orfaos (contato sem conversa nenhuma) saem da contagem quando este filtro esta ligado — eles nao pertencem a caixa nenhuma."
+   },
+   {
+    "name": "assignee_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra pelo responsavel (atendente) da conversa. Leads orfaos saem da contagem quando este filtro esta ligado — eles nao tem responsavel."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta as conversas: lead orfao (contato sem conversa) sai."
+   }
+  ],
+  "returns": "{ utm_key, values: [{ value, conversations, won, conversion_rate }], others: { conversations, won, conversion_rate, values_count } ou null, none: {...}, total: {...} }. 422 se utm_key faltar ou estiver fora do formato.",
+  "common_use_cases": [
+   "Comparar campanhas pela utm_campaign",
+   "Medir parceiros por uma UTM própria"
+  ],
+  "related_tools": [
+   "lionchat_lead_origin_reports"
+  ]
+ },
+ {
+  "id": "lionchat_lead_origin_reports_leads_export",
+  "method": "POST",
+  "path": "/api/v2/accounts/{account_id}/lead_origin_reports/leads_export",
+  "title": "Exportar Leads por Origem",
+  "description": "Gera a planilha (CSV) da lista de leads com os filtros dados, sempre em segundo plano: responde 202 com {id, status, status_url}. Consulte com lionchat_data_exports_show a cada ~30 s e, com status completed e file_available true, baixe com lionchat_data_exports_download. Leva nome e telefone: exige administrador, ou quem vê relatórios, exporta contatos e tem o menu Contatos (sem isso, 401). Não altera nenhum dado. Não repita o pedido enquanto espera.",
+  "category": "Relatorios",
+  "params": [
+   {
+    "name": "since",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Início ISO 8601 (padrão: 30 dias atrás). Tambem aceita unix e AAAA-MM-DD (dia inteiro no fuso da conta)."
+   },
+   {
+    "name": "until",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Fim ISO 8601 (padrão: agora). Tambem aceita unix e AAAA-MM-DD (ate 23:59:59 no fuso da conta)."
+   },
+   {
+    "name": "funnel_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por funil do Kanban"
+   },
+   {
+    "name": "platform",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por plataforma de origem. \"__none__\" = leads sem origem."
+   },
+   {
+    "name": "kind",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por tipo de origem Valores: paid_ad (no painel 'Anuncio (clique)'), lead_form ('Anuncio (formulario)'), organic, direct, referral, agendamento, formulario, manual. Para 'veio de anuncio' (clique + formulario) use `paid`."
+   },
+   {
+    "name": "paid",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Veio de anuncio pago? (25/10/2026). paid = clique no anuncio OU formulario do anuncio; not_paid = organico, direto, indicacao, pagina de agendamento, formulario do site; unknown = origem cadastrada a mao ou tipo desconhecido (nunca tratado como pago); unclassified = sem origem. Valor fora da lista e ignorado."
+   },
+   {
+    "name": "campaign",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por campanha (nome exato). Valor especial \"__none__\" = leads sem nome de campanha (todos, não só os de anúncio)."
+   },
+   {
+    "name": "adset",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por conjunto de anúncios (nome exato). Valor especial \"__none__\" = leads sem nome de conjunto."
+   },
+   {
+    "name": "inbox_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra por caixa de entrada. Essencial em conta com mais de uma loja/unidade: sem ele o relatorio soma TODAS as caixas da conta. Leads orfaos (contato sem conversa nenhuma) saem da contagem quando este filtro esta ligado — eles nao pertencem a caixa nenhuma."
+   },
+   {
+    "name": "assignee_id",
+    "type": "integer",
+    "location": "query",
+    "required": false,
+    "description": "Filtra pelo responsavel (atendente) da conversa. Leads orfaos saem da contagem quando este filtro esta ligado — eles nao tem responsavel."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\". Aqui recorta as conversas: lead orfao (contato sem conversa) sai."
+   },
+   {
+    "name": "creative",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Nome exato do anúncio (criativo). \"__none__\" = leads sem esse nome."
+   },
+   {
+    "name": "won",
+    "type": "boolean",
+    "location": "query",
+    "required": false,
+    "description": "true = só os leads que viraram venda (card em Ganho)."
+   },
+   {
+    "name": "utm_key",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Nome da UTM para filtrar por utm_value: padrão (utm_source, utm_medium, utm_campaign, utm_content, utm_term, utm_id) ou inventada pela empresa. As que existem saem de lionchat_lead_origin_reports_utm_keys."
+   },
+   {
+    "name": "utm_value",
+    "type": "string",
+    "location": "query",
+    "required": false,
+    "description": "Valor exato da utm_key. \"__none__\" = leads sem essa UTM."
+   }
+  ],
+  "returns": "202 { id, status, status_url }",
+  "common_use_cases": [
+   "Baixar todos os leads do mês com origem e UTMs"
+  ],
+  "related_tools": [
+   "lionchat_lead_origin_reports",
+   "lionchat_data_exports_show",
+   "lionchat_data_exports_download"
   ]
  },
  {
@@ -28389,7 +29212,7 @@
   "method": "GET",
   "path": "/api/v2/accounts/{account_id}/custom_dashboards",
   "title": "Relatorios Personalizados (listar)",
-  "description": "[GET] Lista TODOS os relatorios personalizados da conta (a aba 'Personalizados' em Relatorios), cada um JA com o array `widgets` completo — id e desenho de cada bloco. E daqui que sai o `widget_id` pra calcular um bloco. So administrador (401 caso contrario). ATENCAO: NAO tem paginacao nem filtro. Com muitos relatorios cheios a resposta pode vir CORTADA no limite do conector — se vier o aviso de corte, NUNCA use essa lista pra montar um `custom_dashboards_update`: voce apagaria os blocos que nao chegaram.",
+  "description": "[GET] Lista TODOS os relatorios personalizados da conta (a aba 'Personalizados' em Relatorios), cada um JA com o array `widgets` completo — id e desenho de cada bloco. E daqui que sai o `widget_id` pra calcular um bloco. Administrador ou cargo com \"Gerenciar relatorios\" (401 caso contrario). ATENCAO: NAO tem paginacao nem filtro. Com muitos relatorios cheios a resposta pode vir CORTADA no limite do conector — se vier o aviso de corte, NUNCA use essa lista pra montar um `custom_dashboards_update`: voce apagaria os blocos que nao chegaram.",
   "category": "Relatorios",
   "params": [],
   "returns": "Array de { id, name, position, widgets: [...], created_at }",
@@ -28408,7 +29231,7 @@
   "method": "POST",
   "path": "/api/v2/accounts/{account_id}/custom_dashboards/{id}/widget_data",
   "title": "Calcular Bloco Salvo",
-  "description": "[POST] Calcula UM bloco que JA esta salvo num relatorio personalizado e devolve os numeros. O desenho e lido de dentro do relatorio salvo — o corpo so diz QUAL bloco (widget_id). Pra calcular um desenho que ainda nao existe, use `custom_dashboards_preview_widget`. So administrador (401 caso contrario). Formato da resposta pelo campo `shape`: series {series:[{timestamp,value}]} (timestamp unix em segundos; metricas de tempo trazem tambem `count` por ponto) · categories {categories:[{label,value}]} (funnel_stages vem na ORDEM DAS ETAPAS, nunca por valor) · scalar {value,total,secondary} (use `total` pra separar 'ninguem respondeu' de 'zero legitimo'; SLA sem nenhum prazo aplicado devolve 100.0) · table {dimension,columns,rows,total} (o `total` NAO e a soma das linhas, e contagem propria por metrica). Erros: 401 = quem chamou NAO e administrador (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 12 blocos por relatorio). PERIODO SOB DEMANDA: `time_range`/`from`/`to`/`bucket` recalculam o bloco em outra janela SEM alterar o relatorio salvo — e assim que se monta um resumo DIARIO a partir de um relatorio que o cliente deixou salvo em 30 dias (peca `time_range:'yesterday'` e escreva o texto). Recorte (scope/dimension/funnel) e metrica NAO sao aceitos aqui de proposito: janela nao amplia permissao, recorte ampliaria.",
+  "description": "[POST] Calcula UM bloco que JA esta salvo num relatorio personalizado e devolve os numeros. O desenho e lido de dentro do relatorio salvo — o corpo so diz QUAL bloco (widget_id). Pra calcular um desenho que ainda nao existe, use `custom_dashboards_preview_widget`. Administrador ou cargo com \"Gerenciar relatorios\" (401 caso contrario). Formato da resposta pelo campo `shape`: series {series:[{timestamp,value}]} (timestamp unix em segundos; metricas de tempo trazem tambem `count` por ponto) · categories {categories:[{label,value}]} (funnel_stages vem na ORDEM DAS ETAPAS, nunca por valor) · scalar {value,total,secondary} (use `total` pra separar 'ninguem respondeu' de 'zero legitimo'; SLA sem nenhum prazo aplicado devolve 100.0) · table {dimension,columns,rows,total} (o `total` NAO e a soma das linhas, e contagem propria por metrica). Erros: 401 = quem chamou NAO e administrador nem tem \"Gerenciar relatorios\" (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 24 itens por relatorio, dos quais ate 12 blocos montados a mao). PERIODO SOB DEMANDA: `time_range`/`from`/`to`/`bucket` recalculam o bloco em outra janela SEM alterar o relatorio salvo — e assim que se monta um resumo DIARIO a partir de um relatorio que o cliente deixou salvo em 30 dias (peca `time_range:'yesterday'` e escreva o texto). Recorte (scope/dimension/funnel) e metrica NAO sao aceitos aqui de proposito: janela nao amplia permissao, recorte ampliaria. QUADRO PRONTO (`widget_type:\"native_card\"`, 23/12/2026): a resposta vem com {card_key, title, origin, period, report_scope, saved_filter_dropped} e os numeros escritos como na tela (`display`, `note`). Sem periodo nem filtro no pedido, vale o padrao salvo do relatorio, ou 30 dias. 422 com code:\"native_card\" = mapa ou lista com nome de cliente, que so aparece no painel. Ver reports-guide, \"Quadros das telas dentro do relatorio personalizado\".",
   "category": "Relatorios",
   "params": [
    {
@@ -28444,7 +29267,7 @@
     "type": "string",
     "location": "body",
     "required": false,
-    "description": "Inicio do periodo (AAAA-MM-DD). SO com time_range=custom; sozinho e ignorado. Janela maxima de 92 dias — acima disso volta 422 com o motivo."
+    "description": "Inicio do periodo (AAAA-MM-DD). SO com time_range=custom; sozinho e ignorado. Janela maxima de 92 dias no bloco montado a mao e de 366 dias no quadro pronto (native_card) — acima disso volta 422 com o motivo."
    },
    {
     "name": "to",
@@ -28459,6 +29282,13 @@
     "location": "body",
     "required": false,
     "description": "Agrupamento no tempo (day, week, month) para blocos de serie. Ausente = usa o agrupamento salvo."
+   },
+   {
+    "name": "report_scope",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Ausente = no quadro pronto (native_card), vale o filtro salvo do relatorio. Filtro avancado do botao \"Filtros\" dos relatorios, em TEXTO JSON (lista de condicoes; se mandar a lista como objeto, o conector converte em texto). Condicao: {\"attribute_key\", \"filter_operator\", \"values\", \"custom_attribute_type\", \"query_operator\"}. Chaves: inbox_id, team_id (time ATUAL da conversa), labels (titulo; etiqueta COLOCADA no periodo), origin_platform, origin_paid, phone_prefix (filter_operator starts_with, ex. \"+5515\"), card_funnel_stage (values \"funnel:<id>\" ou \"stage:<id>:<etapa>\"; card que ENTROU no periodo) e atributo personalizado com custom_attribute_type conversation_attribute ou contact_attribute (conta quem MUDOU para o valor dentro do periodo; historico desde 12/09/2026). Operadores: equal_to, not_equal_to (e contains/is_present/is_greater_than/is_less_than nos atributos conforme o tipo). \"e\" liga mais forte que \"ou\"; o query_operator fica na condicao ANTERIOR. Teto: 20 condicoes. So vale para quem ve relatorio (para atendente sem acesso e IGNORADO). Formato errado ou filtro pesado = 422 com o motivo. Ex: \"[{\\\"attribute_key\\\":\\\"inbox_id\\\",\\\"filter_operator\\\":\\\"equal_to\\\",\\\"values\\\":[3]}]\"."
    }
   ],
   "returns": "Um dos 4 formatos normalizados (series | categories | scalar | table), com o campo `shape` dizendo qual",
@@ -28476,7 +29306,7 @@
   "method": "POST",
   "path": "/api/v2/accounts/{account_id}/custom_dashboards/preview_widget",
   "title": "Calcular Bloco na Hora (sem salvar)",
-  "description": "[POST] Monta um bloco de relatorio NA HORA e devolve os numeros, SEM salvar nada. E a ferramenta pra responder pergunta de relatorio que nao tem grafico pronto — ex.: 'quantos cards foram GANHOS em cada etapa do funil X nos ultimos 30 dias' (funnel_stages + date_basis:closed + status:won). Nao existe consulta livre: escolha um `widget_type` e preencha SO os campos daquele tipo; o servidor revalida tudo antes de calcular. So administrador (401 caso contrario). Campo que nao esta na lista abaixo e DESCARTADO EM SILENCIO. Formato da resposta pelo campo `shape`: series {series:[{timestamp,value}]} (timestamp unix em segundos; metricas de tempo trazem tambem `count` por ponto) · categories {categories:[{label,value}]} (funnel_stages vem na ORDEM DAS ETAPAS, nunca por valor) · scalar {value,total,secondary} (use `total` pra separar 'ninguem respondeu' de 'zero legitimo'; SLA sem nenhum prazo aplicado devolve 100.0) · table {dimension,columns,rows,total} (o `total` NAO e a soma das linhas, e contagem propria por metrica). Erros: 401 = quem chamou NAO e administrador (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 12 blocos por relatorio). Tabela completa de tipos, metricas e armadilhas no resource lionchat://docs/reports-guide. TIPOS NOVOS (21/08): `calls_report` = tabela de LIGACOES (feitas, atendidas, nao atendidas, nao concluidas, tempo total e medio) por atendente (`dimension:'agent'`) ou por caixa (`dimension:'inbox'`); ligacao sem atendente ganha linha propria. `stage_entries` = quantos cards ENTRARAM em cada etapa de um funil no periodo, lido do historico de movimentacao — DIFERENTE de `funnel_stages`, que conta quem ESTA na etapa agora: card que entrou e depois saiu aparece no stage_entries e SOME do funnel_stages (medido: 25% de diferenca). Use stage_entries pra 'quantos agendamentos/negocios aconteceram' e funnel_stages pra 'como esta o funil hoje'. stage_entries conta CARD DISTINTO (card que reentra na etapa conta uma vez) e o historico so existe a partir de 12/07/2026, com retencao de 365 dias — periodo anterior devolve menos do que aconteceu. PARAM NOVO `measure` em funnel_stages e stage_entries: 'count' (padrao, conta cards) ou 'value' (soma o VALOR dos cards = faturamento). Com status:'won' + date_basis:'closed' + measure:'value' sai o faturamento ganho da etapa no periodo. PERIODOS NOVOS: 'today' e 'yesterday'. CAMPO NOVO `title` em cada bloco: o nome que aparece no cabecalho. Sem ele varios blocos do mesmo tipo saem com rotulos identicos e nem a pessoa nem o agente sabem qual e qual — SEMPRE nomeie. TIPO NOVO (27/08, entra no ar com o PROXIMO deploy do app apos 27/08/2026 — antes disso o servidor recusa com 'widget_type desconhecido'): `stage_conversion` = CONVERSAO percentual entre grupos de etapas do funil, calculada pelo MOTOR: cards DISTINTOS que entraram nas etapas de `numerator_stage_ids` dividido pelos que entraram nas de `denominator_stage_ids` (listas de ids de etapa do funil — as chaves do hash stages do funnels_show), com `funnel_id` e `time_range`; chart_type 'number', shape scalar {value: percentual 1 casa, total: base do denominador (0 = sem dados), secondary: numerador/denominador nomeados}. Card que passou por DUAS etapas do denominador no periodo conta UMA vez (somar deflaria a conversao). Ex. real (Joint): Consulta Agendada dividido por Novos Leads + Agendamento Pendente. E o UNICO jeito de ter percentual confiavel no Aviso de relatorio (a IA do Aviso e PROIBIDA de calcular numeros). RECORTE POR CAIXA (26/08, ja no ar): em `agent_report` e `calls_report`, `scope_type:'inbox'` + `scope_id` recorta DE VERDADE pela caixa — membros da caixa contando SO o que fizeram NELA (antes os blocos saiam iguais pra qualquer caixa). `scope_type:'agent'/'team'` segue sendo recorte de PESSOAS (trabalho delas na conta inteira); 'inbox' + dimension 'team' e recusado. E `lead_origin` passou a respeitar `time_range` (antes ignorava o periodo).",
+  "description": "[POST] Monta um bloco de relatorio NA HORA e devolve os numeros, SEM salvar nada. E a ferramenta pra responder pergunta de relatorio que nao tem grafico pronto — ex.: 'quantos cards foram GANHOS em cada etapa do funil X nos ultimos 30 dias' (funnel_stages + date_basis:closed + status:won). Nao existe consulta livre: escolha um `widget_type` e preencha SO os campos daquele tipo; o servidor revalida tudo antes de calcular. Administrador ou cargo com \"Gerenciar relatorios\" (401 caso contrario). Campo que nao esta na lista abaixo e DESCARTADO EM SILENCIO. Formato da resposta pelo campo `shape`: series {series:[{timestamp,value}]} (timestamp unix em segundos; metricas de tempo trazem tambem `count` por ponto) · categories {categories:[{label,value}]} (funnel_stages vem na ORDEM DAS ETAPAS, nunca por valor) · scalar {value,total,secondary} (use `total` pra separar 'ninguem respondeu' de 'zero legitimo'; SLA sem nenhum prazo aplicado devolve 100.0) · table {dimension,columns,rows,total} (o `total` NAO e a soma das linhas, e contagem propria por metrica). Erros: 401 = quem chamou NAO e administrador nem tem \"Gerenciar relatorios\" (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 24 itens por relatorio, dos quais ate 12 blocos montados a mao). Tabela completa de tipos, metricas e armadilhas no resource lionchat://docs/reports-guide. TIPOS NOVOS (21/08): `calls_report` = tabela de LIGACOES (feitas, atendidas, nao atendidas, nao concluidas, tempo total e medio) por atendente (`dimension:'agent'`) ou por caixa (`dimension:'inbox'`); ligacao sem atendente ganha linha propria. `stage_entries` = quantos cards ENTRARAM em cada etapa de um funil no periodo, lido do historico de movimentacao — DIFERENTE de `funnel_stages`, que conta quem ESTA na etapa agora: card que entrou e depois saiu aparece no stage_entries e SOME do funnel_stages (medido: 25% de diferenca). Use stage_entries pra 'quantos agendamentos/negocios aconteceram' e funnel_stages pra 'como esta o funil hoje'. stage_entries conta CARD DISTINTO (card que reentra na etapa conta uma vez) e o historico so existe a partir de 12/07/2026, com retencao de 365 dias — periodo anterior devolve menos do que aconteceu. PARAM NOVO `measure` em funnel_stages e stage_entries: 'count' (padrao, conta cards) ou 'value' (soma o VALOR dos cards = faturamento). Com status:'won' + date_basis:'closed' + measure:'value' sai o faturamento ganho da etapa no periodo. PERIODOS NOVOS: 'today' e 'yesterday'. CAMPO NOVO `title` em cada bloco: o nome que aparece no cabecalho. Sem ele varios blocos do mesmo tipo saem com rotulos identicos e nem a pessoa nem o agente sabem qual e qual — SEMPRE nomeie. TIPO NOVO (27/08, entra no ar com o PROXIMO deploy do app apos 27/08/2026 — antes disso o servidor recusa com 'widget_type desconhecido'): `stage_conversion` = CONVERSAO percentual entre grupos de etapas do funil, calculada pelo MOTOR: cards DISTINTOS que entraram nas etapas de `numerator_stage_ids` dividido pelos que entraram nas de `denominator_stage_ids` (listas de ids de etapa do funil — as chaves do hash stages do funnels_show), com `funnel_id` e `time_range`; chart_type 'number', shape scalar {value: percentual 1 casa, total: base do denominador (0 = sem dados), secondary: numerador/denominador nomeados}. Card que passou por DUAS etapas do denominador no periodo conta UMA vez (somar deflaria a conversao). Ex. real (Joint): Consulta Agendada dividido por Novos Leads + Agendamento Pendente. E o UNICO jeito de ter percentual confiavel no Aviso de relatorio (a IA do Aviso e PROIBIDA de calcular numeros). RECORTE POR CAIXA (26/08, ja no ar): em `agent_report` e `calls_report`, `scope_type:'inbox'` + `scope_id` recorta DE VERDADE pela caixa — membros da caixa contando SO o que fizeram NELA (antes os blocos saiam iguais pra qualquer caixa). `scope_type:'agent'/'team'` segue sendo recorte de PESSOAS (trabalho delas na conta inteira); 'inbox' + dimension 'team' e recusado. E `lead_origin` passou a respeitar `time_range` (antes ignorava o periodo).",
   "category": "Relatorios",
   "params": [
    {
@@ -28645,7 +29475,7 @@
   "method": "POST",
   "path": "/api/v2/accounts/{account_id}/custom_dashboards",
   "title": "Criar Relatorio Personalizado",
-  "description": "[POST] Cria um relatorio personalizado que passa a APARECER NA TELA do cliente, na aba 'Personalizados' de Relatorios. ALTERA O QUE O CLIENTE VE: exige confirm:true depois de confirmar com ele. So administrador (401 caso contrario). Cada bloco de `widgets` usa os MESMOS campos do preview_widget (teste o desenho la antes de salvar) e PRECISA de um `id` proprio e unico — se faltar, o servidor gera. Um bloco invalido barra a criacao INTEIRA com 422 e o motivo em texto: nunca salva pela metade. Tetos: 50 relatorios por conta, 12 blocos por relatorio. Erros: 401 = quem chamou NAO e administrador (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 12 blocos por relatorio). TIPOS NOVOS (21/08): `calls_report` = tabela de LIGACOES (feitas, atendidas, nao atendidas, nao concluidas, tempo total e medio) por atendente (`dimension:'agent'`) ou por caixa (`dimension:'inbox'`); ligacao sem atendente ganha linha propria. `stage_entries` = quantos cards ENTRARAM em cada etapa de um funil no periodo, lido do historico de movimentacao — DIFERENTE de `funnel_stages`, que conta quem ESTA na etapa agora: card que entrou e depois saiu aparece no stage_entries e SOME do funnel_stages (medido: 25% de diferenca). Use stage_entries pra 'quantos agendamentos/negocios aconteceram' e funnel_stages pra 'como esta o funil hoje'. stage_entries conta CARD DISTINTO (card que reentra na etapa conta uma vez) e o historico so existe a partir de 12/07/2026, com retencao de 365 dias — periodo anterior devolve menos do que aconteceu. PARAM NOVO `measure` em funnel_stages e stage_entries: 'count' (padrao, conta cards) ou 'value' (soma o VALOR dos cards = faturamento). Com status:'won' + date_basis:'closed' + measure:'value' sai o faturamento ganho da etapa no periodo. PERIODOS NOVOS: 'today' e 'yesterday'. CAMPO NOVO `title` em cada bloco: o nome que aparece no cabecalho. Sem ele varios blocos do mesmo tipo saem com rotulos identicos e nem a pessoa nem o agente sabem qual e qual — SEMPRE nomeie. TIPO NOVO (27/08, entra no ar com o PROXIMO deploy do app apos 27/08/2026 — antes disso o servidor recusa com 'widget_type desconhecido'): `stage_conversion` = CONVERSAO percentual entre grupos de etapas do funil, calculada pelo MOTOR: cards DISTINTOS que entraram nas etapas de `numerator_stage_ids` dividido pelos que entraram nas de `denominator_stage_ids` (listas de ids de etapa do funil — as chaves do hash stages do funnels_show), com `funnel_id` e `time_range`; chart_type 'number', shape scalar {value: percentual 1 casa, total: base do denominador (0 = sem dados), secondary: numerador/denominador nomeados}. Card que passou por DUAS etapas do denominador no periodo conta UMA vez (somar deflaria a conversao). Ex. real (Joint): Consulta Agendada dividido por Novos Leads + Agendamento Pendente. E o UNICO jeito de ter percentual confiavel no Aviso de relatorio (a IA do Aviso e PROIBIDA de calcular numeros). RECORTE POR CAIXA (26/08, ja no ar): em `agent_report` e `calls_report`, `scope_type:'inbox'` + `scope_id` recorta DE VERDADE pela caixa — membros da caixa contando SO o que fizeram NELA (antes os blocos saiam iguais pra qualquer caixa). `scope_type:'agent'/'team'` segue sendo recorte de PESSOAS (trabalho delas na conta inteira); 'inbox' + dimension 'team' e recusado. E `lead_origin` passou a respeitar `time_range` (antes ignorava o periodo).",
+  "description": "[POST] Cria um relatorio personalizado que passa a APARECER NA TELA do cliente, na aba 'Personalizados' de Relatorios. ALTERA O QUE O CLIENTE VE: exige confirm:true depois de confirmar com ele. Administrador ou cargo com \"Gerenciar relatorios\" (401 caso contrario). Cada bloco de `widgets` usa os MESMOS campos do preview_widget (teste o desenho la antes de salvar) e PRECISA de um `id` proprio e unico — se faltar, o servidor gera. Um bloco invalido barra a criacao INTEIRA com 422 e o motivo em texto: nunca salva pela metade. Tetos: 50 relatorios por conta, 24 itens por relatorio, dos quais ate 12 blocos montados a mao. Erros: 401 = quem chamou NAO e administrador nem tem \"Gerenciar relatorios\" (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 24 itens por relatorio, dos quais ate 12 blocos montados a mao). TIPOS NOVOS (21/08): `calls_report` = tabela de LIGACOES (feitas, atendidas, nao atendidas, nao concluidas, tempo total e medio) por atendente (`dimension:'agent'`) ou por caixa (`dimension:'inbox'`); ligacao sem atendente ganha linha propria. `stage_entries` = quantos cards ENTRARAM em cada etapa de um funil no periodo, lido do historico de movimentacao — DIFERENTE de `funnel_stages`, que conta quem ESTA na etapa agora: card que entrou e depois saiu aparece no stage_entries e SOME do funnel_stages (medido: 25% de diferenca). Use stage_entries pra 'quantos agendamentos/negocios aconteceram' e funnel_stages pra 'como esta o funil hoje'. stage_entries conta CARD DISTINTO (card que reentra na etapa conta uma vez) e o historico so existe a partir de 12/07/2026, com retencao de 365 dias — periodo anterior devolve menos do que aconteceu. PARAM NOVO `measure` em funnel_stages e stage_entries: 'count' (padrao, conta cards) ou 'value' (soma o VALOR dos cards = faturamento). Com status:'won' + date_basis:'closed' + measure:'value' sai o faturamento ganho da etapa no periodo. PERIODOS NOVOS: 'today' e 'yesterday'. CAMPO NOVO `title` em cada bloco: o nome que aparece no cabecalho. Sem ele varios blocos do mesmo tipo saem com rotulos identicos e nem a pessoa nem o agente sabem qual e qual — SEMPRE nomeie. TIPO NOVO (27/08, entra no ar com o PROXIMO deploy do app apos 27/08/2026 — antes disso o servidor recusa com 'widget_type desconhecido'): `stage_conversion` = CONVERSAO percentual entre grupos de etapas do funil, calculada pelo MOTOR: cards DISTINTOS que entraram nas etapas de `numerator_stage_ids` dividido pelos que entraram nas de `denominator_stage_ids` (listas de ids de etapa do funil — as chaves do hash stages do funnels_show), com `funnel_id` e `time_range`; chart_type 'number', shape scalar {value: percentual 1 casa, total: base do denominador (0 = sem dados), secondary: numerador/denominador nomeados}. Card que passou por DUAS etapas do denominador no periodo conta UMA vez (somar deflaria a conversao). Ex. real (Joint): Consulta Agendada dividido por Novos Leads + Agendamento Pendente. E o UNICO jeito de ter percentual confiavel no Aviso de relatorio (a IA do Aviso e PROIBIDA de calcular numeros). RECORTE POR CAIXA (26/08, ja no ar): em `agent_report` e `calls_report`, `scope_type:'inbox'` + `scope_id` recorta DE VERDADE pela caixa — membros da caixa contando SO o que fizeram NELA (antes os blocos saiam iguais pra qualquer caixa). `scope_type:'agent'/'team'` segue sendo recorte de PESSOAS (trabalho delas na conta inteira); 'inbox' + dimension 'team' e recusado. E `lead_origin` passou a respeitar `time_range` (antes ignorava o periodo).",
   "category": "Relatorios",
   "params": [
    {
@@ -28667,7 +29497,7 @@
     "type": "array",
     "location": "body",
     "required": false,
-    "description": "Lista de blocos. Cada item: {id, widget_type, chart_type, ...} com os mesmos campos do custom_dashboards_preview_widget. Maximo 12. DOIS campos de bloco que faltavam aqui: `follow_report_period` (true/false, tambem aceita as strings; AUSENTE = true) diz se o bloco obedece o calendario do TOPO do relatorio ou usa o periodo proprio — vale pra qualquer bloco, novo em 22/08/2026; e `direction_split` (true/false, padrao false) que SO faz efeito no bloco `calls_report` e troca as colunas fixas por Feitas x Recebidas, com quem atendeu na recebida — OPT-IN de proposito pra nao mexer no relatorio de quem ja usa o bloco, novo em 28/08/2026. Desde 10/09/2026, campos SO dos blocos da e-Clinica: `no_show_over_scheduled` (true/false, padrao false — a % de falta passa a ser faltaram/agendados em vez de sobre os desfechos conhecidos; so faz efeito em `eclinica_no_show`) e `count_retorno_as_consulta` (true/false, padrao true — retorno conta como consulta na base da conversao; desligado, o retorno vai para 'Nao classificado'; so faz efeito em `eclinica_conversion`). E desde 28/09/2026, `only_first_visit` (true/false, padrao false — SO em `eclinica_no_show`: conta so a consulta INICIAL, deixando de fora retorno, sessao de tratamento e procedimento, e o cabecalho da primeira coluna vira 'Consultas iniciais'). Aceitam as strings 'true'/'false'; qualquer outro valor = 422 com o motivo."
+    "description": "Lista de blocos. Cada item: {id, widget_type, chart_type, ...} com os mesmos campos do custom_dashboards_preview_widget. Maximo 24 itens, dos quais ate 12 blocos montados a mao. QUADRO PRONTO de uma tela: item com `widget_type:\"native_card\"`, `card_key` e `settings` — ele e acrescentado pela pessoa no painel, no botao \"Adicionar ao relatorio\" de cada quadro; nao invente card_key. DOIS campos de bloco que faltavam aqui: `follow_report_period` (true/false, tambem aceita as strings; AUSENTE = true) diz se o bloco obedece o calendario do TOPO do relatorio ou usa o periodo proprio — vale pra qualquer bloco, novo em 22/08/2026; e `direction_split` (true/false, padrao false) que SO faz efeito no bloco `calls_report` e troca as colunas fixas por Feitas x Recebidas, com quem atendeu na recebida — OPT-IN de proposito pra nao mexer no relatorio de quem ja usa o bloco, novo em 28/08/2026. Desde 10/09/2026, campos SO dos blocos da e-Clinica: `no_show_over_scheduled` (true/false, padrao false — a % de falta passa a ser faltaram/agendados em vez de sobre os desfechos conhecidos; so faz efeito em `eclinica_no_show`) e `count_retorno_as_consulta` (true/false, padrao true — retorno conta como consulta na base da conversao; desligado, o retorno vai para 'Nao classificado'; so faz efeito em `eclinica_conversion`). E desde 28/09/2026, `only_first_visit` (true/false, padrao false — SO em `eclinica_no_show`: conta so a consulta INICIAL, deixando de fora retorno, sessao de tratamento e procedimento, e o cabecalho da primeira coluna vira 'Consultas iniciais'). Aceitam as strings 'true'/'false'; qualquer outro valor = 422 com o motivo."
    }
   ],
   "returns": "{ id, name, position, widgets, created_at }",
@@ -28687,7 +29517,7 @@
   "method": "PATCH",
   "path": "/api/v2/accounts/{account_id}/custom_dashboards/{id}",
   "title": "Alterar Relatorio Personalizado",
-  "description": "[PATCH] Altera um relatorio personalizado. ALTERA O QUE O CLIENTE VE: exige confirm:true depois de confirmar com ele. So administrador (401 caso contrario). ATENCAO — `widgets` SUBSTITUI a lista inteira, nao acrescenta: mandar um bloco APAGA os outros. Leia o relatorio com custom_dashboards_list, altere o array e devolva-o COMPLETO. Se a listagem tiver vindo cortada, NAO use: voce apagaria o que nao chegou. Nao ha historico de alteracao — bloco apagado nao volta. Erros: 401 = quem chamou NAO e administrador (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 12 blocos por relatorio). TIPOS NOVOS (21/08): `calls_report` = tabela de LIGACOES (feitas, atendidas, nao atendidas, nao concluidas, tempo total e medio) por atendente (`dimension:'agent'`) ou por caixa (`dimension:'inbox'`); ligacao sem atendente ganha linha propria. `stage_entries` = quantos cards ENTRARAM em cada etapa de um funil no periodo, lido do historico de movimentacao — DIFERENTE de `funnel_stages`, que conta quem ESTA na etapa agora: card que entrou e depois saiu aparece no stage_entries e SOME do funnel_stages (medido: 25% de diferenca). Use stage_entries pra 'quantos agendamentos/negocios aconteceram' e funnel_stages pra 'como esta o funil hoje'. stage_entries conta CARD DISTINTO (card que reentra na etapa conta uma vez) e o historico so existe a partir de 12/07/2026, com retencao de 365 dias — periodo anterior devolve menos do que aconteceu. PARAM NOVO `measure` em funnel_stages e stage_entries: 'count' (padrao, conta cards) ou 'value' (soma o VALOR dos cards = faturamento). Com status:'won' + date_basis:'closed' + measure:'value' sai o faturamento ganho da etapa no periodo. PERIODOS NOVOS: 'today' e 'yesterday'. CAMPO NOVO `title` em cada bloco: o nome que aparece no cabecalho. Sem ele varios blocos do mesmo tipo saem com rotulos identicos e nem a pessoa nem o agente sabem qual e qual — SEMPRE nomeie. TIPO NOVO (27/08, entra no ar com o PROXIMO deploy do app apos 27/08/2026 — antes disso o servidor recusa com 'widget_type desconhecido'): `stage_conversion` = CONVERSAO percentual entre grupos de etapas do funil, calculada pelo MOTOR: cards DISTINTOS que entraram nas etapas de `numerator_stage_ids` dividido pelos que entraram nas de `denominator_stage_ids` (listas de ids de etapa do funil — as chaves do hash stages do funnels_show), com `funnel_id` e `time_range`; chart_type 'number', shape scalar {value: percentual 1 casa, total: base do denominador (0 = sem dados), secondary: numerador/denominador nomeados}. Card que passou por DUAS etapas do denominador no periodo conta UMA vez (somar deflaria a conversao). Ex. real (Joint): Consulta Agendada dividido por Novos Leads + Agendamento Pendente. E o UNICO jeito de ter percentual confiavel no Aviso de relatorio (a IA do Aviso e PROIBIDA de calcular numeros). RECORTE POR CAIXA (26/08, ja no ar): em `agent_report` e `calls_report`, `scope_type:'inbox'` + `scope_id` recorta DE VERDADE pela caixa — membros da caixa contando SO o que fizeram NELA (antes os blocos saiam iguais pra qualquer caixa). `scope_type:'agent'/'team'` segue sendo recorte de PESSOAS (trabalho delas na conta inteira); 'inbox' + dimension 'team' e recusado. E `lead_origin` passou a respeitar `time_range` (antes ignorava o periodo).",
+  "description": "[PATCH] Altera um relatorio personalizado. ALTERA O QUE O CLIENTE VE: exige confirm:true depois de confirmar com ele. Administrador ou cargo com \"Gerenciar relatorios\" (401 caso contrario). ATENCAO — `widgets` SUBSTITUI a lista inteira, nao acrescenta: mandar um bloco APAGA os outros. Leia o relatorio com custom_dashboards_list, altere o array e devolva-o COMPLETO. Se a listagem tiver vindo cortada, NAO use: voce apagaria o que nao chegou. Nao ha historico de alteracao — bloco apagado nao volta. Erros: 401 = quem chamou NAO e administrador nem tem \"Gerenciar relatorios\" (nao mande reconectar o conector). 422 com {error} = desenho invalido ou recurso nao liberado (code:'feature_unavailable' distingue) — o motivo vem em texto, corrija e tente de novo. 422 com {message,attributes} = teto atingido (50 relatorios por conta, 24 itens por relatorio, dos quais ate 12 blocos montados a mao). TIPOS NOVOS (21/08): `calls_report` = tabela de LIGACOES (feitas, atendidas, nao atendidas, nao concluidas, tempo total e medio) por atendente (`dimension:'agent'`) ou por caixa (`dimension:'inbox'`); ligacao sem atendente ganha linha propria. `stage_entries` = quantos cards ENTRARAM em cada etapa de um funil no periodo, lido do historico de movimentacao — DIFERENTE de `funnel_stages`, que conta quem ESTA na etapa agora: card que entrou e depois saiu aparece no stage_entries e SOME do funnel_stages (medido: 25% de diferenca). Use stage_entries pra 'quantos agendamentos/negocios aconteceram' e funnel_stages pra 'como esta o funil hoje'. stage_entries conta CARD DISTINTO (card que reentra na etapa conta uma vez) e o historico so existe a partir de 12/07/2026, com retencao de 365 dias — periodo anterior devolve menos do que aconteceu. PARAM NOVO `measure` em funnel_stages e stage_entries: 'count' (padrao, conta cards) ou 'value' (soma o VALOR dos cards = faturamento). Com status:'won' + date_basis:'closed' + measure:'value' sai o faturamento ganho da etapa no periodo. PERIODOS NOVOS: 'today' e 'yesterday'. CAMPO NOVO `title` em cada bloco: o nome que aparece no cabecalho. Sem ele varios blocos do mesmo tipo saem com rotulos identicos e nem a pessoa nem o agente sabem qual e qual — SEMPRE nomeie. TIPO NOVO (27/08, entra no ar com o PROXIMO deploy do app apos 27/08/2026 — antes disso o servidor recusa com 'widget_type desconhecido'): `stage_conversion` = CONVERSAO percentual entre grupos de etapas do funil, calculada pelo MOTOR: cards DISTINTOS que entraram nas etapas de `numerator_stage_ids` dividido pelos que entraram nas de `denominator_stage_ids` (listas de ids de etapa do funil — as chaves do hash stages do funnels_show), com `funnel_id` e `time_range`; chart_type 'number', shape scalar {value: percentual 1 casa, total: base do denominador (0 = sem dados), secondary: numerador/denominador nomeados}. Card que passou por DUAS etapas do denominador no periodo conta UMA vez (somar deflaria a conversao). Ex. real (Joint): Consulta Agendada dividido por Novos Leads + Agendamento Pendente. E o UNICO jeito de ter percentual confiavel no Aviso de relatorio (a IA do Aviso e PROIBIDA de calcular numeros). RECORTE POR CAIXA (26/08, ja no ar): em `agent_report` e `calls_report`, `scope_type:'inbox'` + `scope_id` recorta DE VERDADE pela caixa — membros da caixa contando SO o que fizeram NELA (antes os blocos saiam iguais pra qualquer caixa). `scope_type:'agent'/'team'` segue sendo recorte de PESSOAS (trabalho delas na conta inteira); 'inbox' + dimension 'team' e recusado. E `lead_origin` passou a respeitar `time_range` (antes ignorava o periodo).",
   "category": "Relatorios",
   "params": [
    {
@@ -28716,7 +29546,7 @@
     "type": "array",
     "location": "body",
     "required": false,
-    "description": "Lista COMPLETA de blocos — substitui a atual. Preserve o `id` de cada bloco que ja existia, senao a tela perde o vinculo. Maximo 12. DOIS campos de bloco que faltavam aqui: `follow_report_period` (true/false, tambem aceita as strings; AUSENTE = true) diz se o bloco obedece o calendario do TOPO do relatorio ou usa o periodo proprio — vale pra qualquer bloco, novo em 22/08/2026; e `direction_split` (true/false, padrao false) que SO faz efeito no bloco `calls_report` e troca as colunas fixas por Feitas x Recebidas, com quem atendeu na recebida — OPT-IN de proposito pra nao mexer no relatorio de quem ja usa o bloco, novo em 28/08/2026. Desde 10/09/2026, campos SO dos blocos da e-Clinica: `no_show_over_scheduled` (true/false, padrao false — a % de falta passa a ser faltaram/agendados em vez de sobre os desfechos conhecidos; so faz efeito em `eclinica_no_show`) e `count_retorno_as_consulta` (true/false, padrao true — retorno conta como consulta na base da conversao; desligado, o retorno vai para 'Nao classificado'; so faz efeito em `eclinica_conversion`). E desde 28/09/2026, `only_first_visit` (true/false, padrao false — SO em `eclinica_no_show`: conta so a consulta INICIAL, deixando de fora retorno, sessao de tratamento e procedimento, e o cabecalho da primeira coluna vira 'Consultas iniciais'). Aceitam as strings 'true'/'false'; qualquer outro valor = 422 com o motivo."
+    "description": "Lista COMPLETA de blocos — substitui a atual. Preserve o `id` de cada bloco que ja existia, senao a tela perde o vinculo. Maximo 24 itens, dos quais ate 12 blocos montados a mao. QUADRO PRONTO de uma tela: item com `widget_type:\"native_card\"`, `card_key` e `settings` — devolva-o IGUAL ao lido no custom_dashboards_show (sem `settings` ele passa a mostrar a empresa inteira) e nao mande `unavailable_reason`. DOIS campos de bloco que faltavam aqui: `follow_report_period` (true/false, tambem aceita as strings; AUSENTE = true) diz se o bloco obedece o calendario do TOPO do relatorio ou usa o periodo proprio — vale pra qualquer bloco, novo em 22/08/2026; e `direction_split` (true/false, padrao false) que SO faz efeito no bloco `calls_report` e troca as colunas fixas por Feitas x Recebidas, com quem atendeu na recebida — OPT-IN de proposito pra nao mexer no relatorio de quem ja usa o bloco, novo em 28/08/2026. Desde 10/09/2026, campos SO dos blocos da e-Clinica: `no_show_over_scheduled` (true/false, padrao false — a % de falta passa a ser faltaram/agendados em vez de sobre os desfechos conhecidos; so faz efeito em `eclinica_no_show`) e `count_retorno_as_consulta` (true/false, padrao true — retorno conta como consulta na base da conversao; desligado, o retorno vai para 'Nao classificado'; so faz efeito em `eclinica_conversion`). E desde 28/09/2026, `only_first_visit` (true/false, padrao false — SO em `eclinica_no_show`: conta so a consulta INICIAL, deixando de fora retorno, sessao de tratamento e procedimento, e o cabecalho da primeira coluna vira 'Consultas iniciais'). Aceitam as strings 'true'/'false'; qualquer outro valor = 422 com o motivo."
    }
   ],
   "returns": "{ id, name, position, widgets, created_at }",
@@ -28736,7 +29566,7 @@
   "method": "DELETE",
   "path": "/api/v2/accounts/{account_id}/custom_dashboards/{id}",
   "title": "Apagar Relatorio Personalizado",
-  "description": "[DELETE] Apaga um relatorio personalizado da tela do cliente. SEM LIXEIRA E SEM DESFAZER. Exige confirm:true depois de confirmar com o usuario EXATAMENTE qual relatorio sera apagado (confira o nome com custom_dashboards_list antes). So administrador (401 caso contrario).",
+  "description": "[DELETE] Apaga um relatorio personalizado da tela do cliente. SEM LIXEIRA E SEM DESFAZER. Exige confirm:true depois de confirmar com o usuario EXATAMENTE qual relatorio sera apagado (confira o nome com custom_dashboards_list antes). Administrador ou cargo com \"Gerenciar relatorios\" (401 caso contrario).",
   "category": "Relatorios",
   "params": [
    {
@@ -30891,6 +31721,48 @@
    "lionchat_captain_assistants_create_5",
    "lionchat_captain_assistants_update_4",
    "lionchat_captain_liquid_variables_list"
+  ]
+ },
+ {
+  "id": "lionchat_captain_mcp_servers_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/captain/mcp_servers",
+  "title": "Listar servidores MCP da IA",
+  "description": "SÓ LEITURA. Servidores MCP (sistemas do próprio cliente) que o AI Agente pode CONSULTAR, com as ferramentas já aprovadas em cada um. Não confundir com este conector: aqui é a IA de atendimento consultando um sistema de fora. Cadastrar, aprovar, ligar no agente e excluir é SÓ pela tela (AI Agente → Ferramentas → Servidores MCP), porque exige ler a ferramenta e aceitar o envio de dados (LGPD). 404 = o recurso não está liberado na conta.",
+  "category": "Assistentes",
+  "params": [],
+  "returns": "{ payload: [{ id, title, host (só o domínio), auth_type (none|bearer|header|oauth), status (pending|connected|error), last_error, last_checked_at, has_credential, logged_in, tools: [{ id, name, title, description, review_state (approved|changed|missing), system_fields, fields }] }], system_sources }. Nunca traz o endereço completo nem a credencial.",
+  "common_use_cases": [
+   "Descobrir por que a IA parou de consultar um sistema (status error, ou ferramenta changed/missing esperando nova aprovação)",
+   "Ver quais sistemas externos a IA pode consultar"
+  ],
+  "related_tools": [
+   "lionchat_captain_assistant_mcp_tools_show",
+   "lionchat_captain_assistants_tools"
+  ]
+ },
+ {
+  "id": "lionchat_captain_assistant_mcp_tools_show",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/captain/assistants/{assistant_id}/mcp_tools",
+  "title": "Ferramentas MCP ligadas num agente de IA",
+  "description": "SÓ LEITURA. Quais ferramentas de servidor MCP estão ligadas neste AI Agente. Cruze os ids com lionchat_captain_mcp_servers_list. Ligar e desligar é só pela tela (Cenários → Ferramentas disponíveis → Consultas em outros sistemas). 404 = recurso não liberado na conta ou agente inexistente.",
+  "category": "Assistentes",
+  "params": [
+   {
+    "name": "assistant_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do AI Agente"
+   }
+  ],
+  "returns": "{ tool_ids: [ids], limit: 10 }",
+  "common_use_cases": [
+   "Conferir se a consulta está ligada no agente certo"
+  ],
+  "related_tools": [
+   "lionchat_captain_mcp_servers_list"
   ]
  },
  {
@@ -36342,7 +37214,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/integrations/meta_lead/ads_token",
   "title": "Gravar Token de Anuncios (Meta Lead)",
-  "description": "[POST] Grava o token de ANUNCIOS da Meta colado a mao pelo cliente — e de CONTA (vale pra todas as paginas conectadas), nao de pagina. Com ele os leads passam a mostrar NOME de campanha/conjunto/anuncio em vez de so ids, e o servidor ja reprocessa retroativamente os leads que ficaram sem nome. Mandar vazio LIMPA o token. Valide antes com meta_lead_validate_token. Resposta: {meta} com a situacao do token. A resposta e {meta:{ads_capable, has_manual_ads_token}} — os MESMOS booleanos que aparecem em cada integracao do meta_lead_list (e no meta de conta): ads_capable = a conta consegue resolver nomes; has_manual_ads_token = ha token colado a mao. Os campos com os NOMES ja resolvidos moram em conversation.custom_attributes com prefixo ctwa_ (conversa vinda de anuncio) e em contact.custom_attributes com prefixo meta_lead_ (lead de formulario) — existem desde antes; o token so habilita o preenchimento. ATUALIZADO 01/09/2026: o resumo (ads_capable/has_manual_ads_token) e calculado sobre as integracoes LIGADAS e, se nenhuma estiver ligada, sobre todas — antes uma conta com todas as paginas desligadas parecia 'sem token' mesmo com token gravado. Pagina com token_expired continua precisando de reconexao por admin da pagina; o token de anuncios nao resolve isso.",
+  "description": "[POST] Grava o token de ANUNCIOS da Meta colado a mao pelo cliente — e de CONTA (vale pra todas as paginas conectadas), nao de pagina. Com ele os leads passam a mostrar NOME de campanha/conjunto/anuncio em vez de so ids, e o servidor ja reprocessa retroativamente os leads que ficaram sem nome. Mandar vazio LIMPA o token. Valide antes com meta_lead_validate_token. Resposta: {meta} com a situacao do token. A resposta e {meta:{ads_capable, has_manual_ads_token}} — os MESMOS booleanos que aparecem em cada integracao do meta_lead_list (e no meta de conta): ads_capable = a conta consegue resolver nomes; has_manual_ads_token = ha token colado a mao. Os campos com os NOMES ja resolvidos moram em conversation.custom_attributes com prefixo ctwa_ (conversa vinda de anuncio) e em contact.custom_attributes com prefixo meta_lead_ (lead de formulario) — existem desde antes; o token so habilita o preenchimento. ATUALIZADO 01/09/2026: o resumo (ads_capable/has_manual_ads_token) e calculado sobre as integracoes LIGADAS e, se nenhuma estiver ligada, sobre todas — antes uma conta com todas as paginas desligadas parecia 'sem token' mesmo com token gravado. Pagina com token_expired continua precisando de reconexao por admin da pagina; o token de anuncios nao resolve isso. Empresa diferente por WhatsApp: use lionchat_meta_inbox_integrations_ads_update na caixa.",
   "category": "Integracoes",
   "params": [
    {
@@ -36359,7 +37231,8 @@
   ],
   "related_tools": [
    "lionchat_meta_lead_validate_token",
-   "lionchat_meta_lead_list"
+   "lionchat_meta_lead_list",
+   "lionchat_meta_inbox_integrations_ads_update"
   ]
  },
  {
@@ -36441,7 +37314,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/reporting_events",
   "title": "Eventos de Métrica da Conta (primeira resposta, resolução...)",
-  "description": "SÓ LEITURA, SOMENTE ADMINISTRADOR, recurso Enterprise. Lista os eventos brutos que alimentam os relatórios — first_response, reply_time, conversation_resolved, conversation_opened, conversation_bot_handoff — da conta inteira, 25 por página, mais novos primeiro, com valor em segundos e valor só dentro do horário de atendimento. since/until são timestamp UNIX em SEGUNDOS (data por extenso não é aceita); mandar só um dos dois vale como janela aberta. Versão por conversa: lionchat_conversations_reporting_events. `conversation_assigned` e `conversation_transferred` NÃO são tempo (não entram em média de resposta nem de resolução): marcam de quem a conversa passou a ser. No `conversation_transferred` (transferência de carteira), `value` é o NÚMERO (id) de quem passou e `user_id` o de quem recebeu, e o início do evento pode ser de meses antes (é quando a conversa chegou a quem passou).",
+  "description": "SÓ LEITURA, SOMENTE ADMINISTRADOR, recurso Enterprise. Lista os eventos brutos que alimentam os relatórios — first_response, reply_time, conversation_resolved, conversation_opened, conversation_bot_handoff — da conta inteira, 25 por página, mais novos primeiro, com valor em segundos e valor só dentro do horário de atendimento. since/until são timestamp UNIX em SEGUNDOS (data por extenso não é aceita); mandar só um dos dois vale como janela aberta. Versão por conversa: lionchat_conversations_reporting_events. `conversation_assigned` e `conversation_transferred` NÃO são tempo (não entram em média de resposta nem de resolução): marcam de quem a conversa passou a ser. No `conversation_transferred` (transferência de carteira), `value` é o NÚMERO (id) de quem passou e `user_id` o de quem recebeu, e o início do evento pode ser de meses antes (é quando a conversa chegou a quem passou). Desde 22/12/2026: `first_response` é a primeira resposta do agente de IA ou de uma pessoa (sem user_id quando foi a IA); `first_human_response` é a primeira resposta da pessoa quando a IA já tinha respondido. Para o tempo de um atendente some os dois nomes.",
   "category": "Relatorios",
   "params": [
    {
@@ -36503,7 +37376,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/search/articles",
   "title": "Buscar Artigos da Base de Conhecimento",
-  "description": "Busca por texto nos artigos dos portais (central de ajuda) da conta — irmã de search/conversations, contacts e messages. 15 por página. Termos muito curtos devolvem lista vazia. since/until (timestamp UNIX em segundos) filtram por updated_at do artigo e só valem com a 'Busca avançada' ligada na conta. Desde 15/11/2026: numero de 1 ou 2 digitos sozinho e texto abaixo do piso NAO procuram — lista vazia com articles_min_term: true (nao quer dizer que nao existe). Artigos acham as palavras em qualquer ordem (nao viraram frase unica).",
+  "description": "Busca por texto nos artigos dos portais (central de ajuda) da conta — irmã de search/conversations, contacts e messages. 15 por página. Termos muito curtos devolvem lista vazia. since/until (timestamp UNIX em segundos) filtram por updated_at do artigo e só valem com a 'Busca avançada' ligada na conta. Desde 15/11/2026: numero de 1 ou 2 digitos sozinho e texto abaixo do piso NAO procuram — lista vazia com articles_min_term: true (nao quer dizer que nao existe). FRASE UNICA (desde 24/12/2026): 'q' e procurado INTEIRO, junto e na ordem, no titulo, na descricao ou no texto do artigo (acento, maiuscula e formatacao nao contam). Nao mande palavras soltas. Vem primeiro quem casa no titulo.",
   "category": "Busca",
   "params": [
    {
@@ -36940,7 +37813,7 @@
   "path": "/api/v2/accounts/{account_id}/custom_dashboards/{id}",
   "title": "Relatorio Personalizado (detalhe)",
   "category": "Relatorios",
-  "description": "[GET] Um relatorio personalizado so, com o array `widgets` completo (id e desenho de cada bloco). Use no lugar de custom_dashboards_list quando a lista vier CORTADA pelo limite do conector (conta com muitos relatorios cheios) ou quando ja souber o id — e o jeito seguro de ler os blocos antes de um custom_dashboards_update. So administrador (401 caso contrario); 404 se o relatorio nao e da conta.",
+  "description": "[GET] Um relatorio personalizado so, com o array `widgets` completo (id e desenho de cada bloco). Use no lugar de custom_dashboards_list quando a lista vier CORTADA pelo limite do conector (conta com muitos relatorios cheios) ou quando ja souber o id — e o jeito seguro de ler os blocos antes de um custom_dashboards_update. Administrador ou cargo com \"Gerenciar relatorios\" (401 caso contrario); 404 se o relatorio nao e da conta.",
   "params": [
    {
     "name": "id",

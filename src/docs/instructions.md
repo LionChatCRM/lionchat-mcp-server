@@ -19,6 +19,7 @@ Comprovado em produção (24/07): a sessão que dizia "não há função de list
   kanban_items, funnels, flows, flow_tools, campaigns, macros, automation_rules, agents, teams,
   inboxes, labels, canned_responses, reports, sla, csat, captain_assistants, captain_documents,
   scheduled_messages, custom_attributes, custom_attribute_categories (pastas dos atributos), webhooks, eclinica_integrations, tasks, notifications,
+  meta_inbox_integrations (token de anúncios e pixel da Meta de CADA caixa de WhatsApp: gravar, testar, remover),
   lead_forms (Formulários públicos de captação), whatsapp_forms (Formulário do WhatsApp — o nativo
   da Meta, aberto por botão de modelo), signature_documents / signature_envelopes
   (assinatura ELETRÔNICA de contratos — modelos e contratos enviados).
@@ -540,12 +541,14 @@ Antes de escolher a ferramenta, cheque se a intenção bate com a coluna da dire
 | Criar/gerenciar **campanha** (disparo WhatsApp/SMS) | `lionchat_campaigns_*` (criar, estatísticas) | SEMPRE rode `campaigns_estimate_audience` antes de criar e mostre a contagem. Disparo em massa = confirmação obrigatória (seção 7b) |
 | Criar **flow normal** (responde mensagens na caixa) | `lionchat_flows_create` | Ler design-guide antes (seção 11). Escolha `conversation_mode`: `individual` (1-a-1, default) ou `group` (grupo WhatsApp — só aqui existe o node `update_group`; sem LionTrack). Imutável após criar |
 | Criar **ferramenta da IA** (flow que o AI Agente invoca) | `lionchat_flow_tools_create` + vincular com `flow_tools` → assistants | NÃO use `flows_create` pra ai_tool. Nó `end` obrigatório. Teste com `flow_tools_run` antes de vincular |
+| A **IA de atendimento consultar um sistema do cliente** (ERP, loja, prontuário) que tem servidor MCP | Ver: `lionchat_captain_mcp_servers_list` e `lionchat_captain_assistant_mcp_tools_show` | Só CONSULTA. Cadastro, aprovação e ligação no agente são pela tela. Ver best-practices → Servidor MCP. Sistema SEM servidor MCP: use `lionchat_flow_tools_create` (bloco de API) |
 | Ver **ligações de voz do WhatsApp** (histórico, transcrição) | `lionchat_whatsapp_calls_*` | NÃO confundir com `voip_*` (telefonia Zenvia — ramais/saldo). "Ligação no WhatsApp" = whatsapp_calls |
 | **Jornada do Lead** (por onde o lead navegou no site) | `lionchat_journey_funnel_reports` + fases em `lionchat_liontrack_journey_stages_*` | Janela máx 30 dias; exige feature liontrack |
 | **Exportar contatos** (CSV completo por e-mail) | `lionchat_contacts_export` | Respeita filtros/segmento aplicados |
 | Mensagem pra OUTRO AGENTE (não cliente) | `lionchat_internal_chat_*` (salas e mensagens do time) | NÃO confundir com nota privada (dentro da conversa do cliente) |
 | Achar contato pelo que aconteceu com ele (conversa/card) | `lionchat_contacts_filter` com `linked_records` | Ver api-conventions → registros vinculados |
 | **Origem dos leads** (de onde vieram, por plataforma/campanha/conjunto) | `lionchat_lead_origin_reports` | Relatório de leitura; filtros `platform`/`campaign`/`adset`; `won` = cards em Ganho; leads únicos por telefone |
+| **Lead por lead, por UTM e planilha de leads** | `lionchat_lead_origin_reports_leads`, `_by_utm`, `_utm_keys`, `_leads_export` | Mesmos filtros da origem; lista em páginas por `cursor` (acaba só com `cursor: null`); UTM inventada pela empresa aparece sozinha |
 | **Histórico de importações e exportações de contatos** (quem importou/exportou, quando, quantos criados/atualizados, linhas com erro) | `lionchat_contact_imports_list` / `_show`, `lionchat_contact_exports_list` / `_download` | Leitura; admin ou cargo com `contact_export_import`. Contatos de UMA importação: `lionchat_contacts_list` com `contact_import_id` (criados) e `import_result=updated` (os que já existiam). O link de download vale 5 min (não guardar) e o arquivo some em 30 dias. Contato CRIADO por planilha tem origem `import` ("Importação de planilha") e só conta como lead no relatório de origem quando tiver conversa |
 | **Leads que chegaram sem origem reconhecida** (o link do anúncio está errado) | `lionchat_lead_origins_unrecognized` | Leitura. Diz quantos leads, qual VALOR chegou e em qual CAMPO (anúncio de WhatsApp, Meta Lead, `utm_source`, LionTrack). `field: null` = não sabemos o campo: NÃO chute, diga só o total. Traz também `field_map`, a tabela Meta/Google/TikTok |
 | Transformar um valor não reconhecido em **origem própria** | `lionchat_lead_origins_adopt_unrecognized` (`platform` + `name`) | Cria a origem E ensina o sistema a reconhecer aquele valor de agora em diante. NÃO reprocessa os leads antigos. Só aceita `platform` que começa com `other:` |
@@ -642,6 +645,9 @@ Se uma ferramenta retornar erro:
 - `HTTP 404`: o recurso não existe → confirme o ID antes de tentar de novo
 - `HTTP 422`: parâmetro inválido → leia a mensagem, corrija
 - `HTTP 429`: rate limit → espere o tempo de `retry_after` (segundos; sem ele, 1 minuto) antes de retentar.
+  Com `scope: "program_reads"` a CHAVE da pessoa esta com as leituras PAUSADAS ate `blocked_until` (10 min, 1 h ou 3 h, campo
+  `step`) porque leu demais. Nao repita: diga ao usuario o horario do fim e o texto de `message`; escritas seguem funcionando.
+  Para ler muitas conversas use `lionchat_conversation_exports_create` em vez de paginar o historico.
   Com `reason: "api_weight"` a pessoa (chave de API e login somados) passou do limite de PESO no banco em leituras pesadas (listas, buscas,
   filtros, relatórios) numa janela de 10 minutos: espere o `retry_after` (pode passar de 5 minutos) e, se o
   trabalho for ler muitas conversas, troque a paginação pela exportação em arquivo

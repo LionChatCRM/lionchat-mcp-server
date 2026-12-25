@@ -807,18 +807,19 @@ Posição que não existe sai vazia.
 
 **Modelo por ação — `aiModel` + `aiModelExplicit` (2026-07-13):** TODO modo aceita escolher o modelo
 LLM no próprio nó, com ou sem assistente, em qualquer tipo de flow. Enviar o par:
-`"aiModel": "gpt-4.1-mini"` JUNTO de `"aiModelExplicit": true`. SEM a flag o backend ignora o
+`"aiModel": "gpt-5.4-mini"` JUNTO de `"aiModelExplicit": true`. SEM a flag o backend ignora o
 aiModel nos modos novos (proteção de nós antigos que carregam aiModel de default nunca honrado).
 `aiModel` vazio/ausente = modelo padrão da conta. Com assistente selecionado, o override também vale
 (sobrepõe o modelo que o caminho do assistente usaria). Modelo fora da whitelist = ignorado (cai no
 padrão da conta).
-Exemplo: `{"aiMode":"sentiment","aiModel":"gpt-4.1-mini","aiModelExplicit":true}`.
+Exemplo: `{"aiMode":"sentiment","aiModel":"gpt-5.4-mini","aiModelExplicit":true}`.
 
-**A whitelist (`FlowBuilder::RawLlmService::SUPPORTED_MODELS`) é uma lista FECHADA de 23 nomes, SEM
+**A whitelist (`FlowBuilder::RawLlmService::SUPPORTED_MODELS`) é uma lista FECHADA de 12 nomes, SEM
 curinga** — não existe "a família gpt-5 inteira":
-`gpt-4o-mini`, `gpt-4o`, `gpt-4.1-nano`, `gpt-4.1-mini`, `gpt-4.1`, `gpt-5-mini`, `gpt-5`,
 `gpt-5.2`, `gpt-5.4-nano`, `gpt-5.4-mini`, `gpt-5.4`, `gpt-5.5`, `gpt-5.6-luna`, `gpt-5.6-terra`,
-`gpt-5.6-sol`, `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-terra`, `gpt-6.2-sol`, `o1`, `o3`, `o3-mini`, `o4-mini`.
+`gpt-5.6-sol`, `gpt-6-luna`, `gpt-6-sol`, `gpt-6.1-terra`, `gpt-6.2-sol`.
+Nome antigo que a OpenAI desligou (`gpt-4o-mini`, `gpt-4.1-mini` e parecidos) continua aceito e responde pelo
+`gpt-5.4-mini`; não use em nó novo.
 A família **`gpt-6` (luna/sol) entrou em 23/09/2026** pelo mesmo trilho do `gpt-5.6` (porta `/v1/responses`,
 sem temperatura, fora do Formulário de Lead).
 **`gpt-6.2-sol` e `gpt-6.1-terra` entraram em 17/11/2026** pelo mesmo trilho. `gpt-6.2-astra`, `gpt-6-astra` e
