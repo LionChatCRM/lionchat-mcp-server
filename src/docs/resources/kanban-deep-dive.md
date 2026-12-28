@@ -528,7 +528,8 @@ qualquer agente no card (`assigned_agents`), não só ao responsável da convers
 - Ação em massa de CARD (`kanban_bulk_create` = mover, `kanban_bulk_create_1` = atribuir agente,
   `kanban_bulk_create_2` = definir prioridade) em que NENHUM dos `item_ids` é acessível → **404**
   `{ "error": "Nenhum item valido encontrado" }`. Se só PARTE for inacessível, a ação roda nos
-  acessíveis e ignora o resto em silêncio.
+  acessíveis e conta o resto em `skipped`. Até 300 cards por chamada. Mover dispara automação, fluxo e conversão da etapa em lote de
+  qualquer tamanho; em segundo plano, o card que mudou de etapa depois do pedido fica onde está.
 - `kanban_items_export` **não dá 404** — ele filtra: exporta só os cards das caixas que o agente vê
   (pode voltar vazio). Em nenhum dos casos a resposta vaza card de caixa sem acesso.
 
@@ -581,6 +582,13 @@ NÃO existe `contact_id` direto no KanbanItem. Sempre via conversation_display_i
 ```
 
 A `conversation_display_id` (singular) ainda é a "principal" — mas todas as `linked_conversations` aparecem na sidebar do card.
+
+## Botão "Automações" de cada conversa do card (28/12/2026)
+
+`lionchat_kanban_items_create_4` **alterna** o botão de uma conversa do card, a principal ou uma vinculada. Leia antes
+`linked_conversations[].receives_automation`; conversa principal que não aparece na lista está ligada. Conversa desligada não recebe
+automação do funil, fluxo de card nem campanha por atributo do card. `lionchat_kanban_items_destroy_1` desvincula também a principal: o
+card fica sem conversa principal, e vincular de novo entra como adicional.
 
 ## Automações relacionadas a Kanban — 2 SISTEMAS DIFERENTES
 
@@ -1021,7 +1029,7 @@ data marcada, **abre sozinho** e volta para a coluna (disparando o fluxo "Card a
 | Lugar | Comportamento |
 |---|---|
 | Quadro (`lionchat_kanban_items_list`) | Sem nenhum `show_*`, a lista traz TODAS as situações (o adiado vem com `status: "open"` e `effective_status: "snoozed"`). Com qualquer `show_*`: `show_open` vale `true` salvo se vier `"false"` (= aberto e **não** adiado) e `show_snoozed=true` inclui os adiados. **Só os adiados:** `show_snoozed=true` **e** `show_open=false`. Esta lista **ignora** `statuses`. |
-| Filtro rico (`lionchat_kanban_items_filter`), exportação e relatório da etapa | `statuses: ["open"]` = aberto e **não** adiado; `statuses: ["snoozed"]` = adiados. |
+| Filtro rico (`lionchat_kanban_items_filter`), exportação e relatório da etapa | `statuses: ["open"]` = aberto e **não** adiado, inclusive o card sem situação gravada; `statuses: ["snoozed"]` = adiados. |
 | Ficha do contato (`lionchat_contacts_kanban_items_list`) | `status=snoozed` = adiados; `status=open` deixa os adiados de fora. |
 | Busca geral (`lionchat_search_kanban_items`) | `kanban_filters` com `statuses: ["snoozed"]`. |
 | Números | `lionchat_funnels_open_counts` conta aberto e **não** adiado. `lionchat_funnels_stage_report` traz a linha `snoozed` — mas esse relatório SEMPRE aplica os botões de situação com o padrão da tela: sem `show_*` conta só os abertos não adiados e as linhas `won`/`lost`/`snoozed` voltam zeradas (mande `show_won`/`show_lost`/`show_snoozed=true`). No relatório agregado (`lionchat_kanban_items_list_3`), `statusDistribution.open` **continua incluindo** os adiados (é a soma que o aplicativo lê) e `statusDistribution.snoozed` vem ao lado: abertos de verdade = `open − snoozed`. Parados, maiores negócios, ranking e previsão já deixam o adiado de fora. |
