@@ -11,16 +11,30 @@ export interface SeparatedParams {
   bodyParams: Record<string, unknown>;
 }
 
+// AIDEV-SECURITY: [conector-configura 27/12/2026] O valor fica PRESO no lugar dele no endereco: tudo e codificado, e "." e "..", que
+// ninguem codifica, sao recusados. A funcao e igual nos dois conectores: mudar uma exige mudar a outra.
+function pathSegment(name: string, value: unknown): string {
+  const text = value === null || value === undefined ? '' : String(value);
+  const trimmed = text.trim();
+  if (trimmed === '') {
+    throw new Error(`Missing required path parameter: {${name}}`);
+  }
+  if (trimmed === '.' || trimmed === '..') {
+    throw new Error(`Invalid path parameter: {${name}}`);
+  }
+  return encodeURIComponent(text);
+}
+
 // AIDEV-NOTE: Replace {account_id} and other {param} placeholders in URL path templates
 export function substitutePath(
   pathTemplate: string,
   accountId: string,
   params: Record<string, unknown>
 ): string {
-  let result = pathTemplate.replace('{account_id}', accountId);
+  let result = pathTemplate.replace('{account_id}', () => pathSegment('account_id', accountId));
 
   for (const [key, value] of Object.entries(params)) {
-    result = result.replace(`{${key}}`, String(value));
+    result = result.replace(`{${key}}`, () => pathSegment(key, value));
   }
 
   // AIDEV-NOTE: Catch any unsubstituted placeholders — caller forgot a required param
@@ -64,7 +78,7 @@ export function buildQueryString(params: Record<string, unknown>): string {
 // AIDEV-NOTE: [fix relatorios 18/07] Teto 80k (era 50k) — relatorios/listas gordas de conversa
 // (partial + kanban_items com funnel.stages) estouravam 50k e cortavam o registro no meio.
 // AIDEV-NOTE: [2026-07-24] Teto configuravel por env LIONCHAT_MCP_MAX_RESPONSE (min 10k).
-const MAX_RESPONSE_LENGTH = (() => {
+export const MAX_RESPONSE_LENGTH = (() => {
   const env = Number.parseInt(process.env.LIONCHAT_MCP_MAX_RESPONSE ?? '', 10);
   return Number.isFinite(env) && env >= 10000 ? env : 80000;
 })();

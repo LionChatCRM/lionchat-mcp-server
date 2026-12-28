@@ -572,6 +572,11 @@ gente?", "quem veio da campanha X navegou por onde antes de chamar?".
 ONDE vieram os leads, cruzando os campos `origin_*` das conversas com os leads órfãos (que ainda não
 viraram conversa). É um relatório de LEITURA puro — não cria nem altera nada.
 
+**Por onde chegou x o que converteu (27/12/2026):** `attribution=first` conta pela primeira origem do contato; `attribution=first_and_sale`
+soma `sales` e `sales_value`, os cards ganhos no período pela origem que valia na hora da venda. Sem o parâmetro vale a origem atual da
+conversa, como sempre. Leads e vendas são grupos diferentes: não calcule taxa entre os dois. Vale também nas ferramentas de lista,
+contagem, UTM e planilha.
+
 **Contato importado por planilha (13/11):** ganha origem `import` / tipo `importacao` ("Importação de planilha"), mas
 fica FORA dos leads órfãos — só entra no relatório quando tiver conversa (decisão do dono). Uma planilha importada não
 aparece como leads no dia da importação.
@@ -1032,7 +1037,7 @@ administrador; teto de 10 por conta.
    (`send_hour` até +3h, fuso da conta) dispara no próximo tick de hora, e o grupo do cliente
    recebe sem ninguém ter validado.
 2. **Rode a prévia** (`report_alerts_preview` → token → `report_alerts_preview_status`): mesmo
-   motor do envio, sem mandar nada. Mostre o texto pra pessoa aprovar.
+   motor do envio, sem mandar nada. Mande a mesma `frequency` do aviso (`daily` ou `weekdays`). Mostre o texto pra pessoa aprovar.
 3. **Só então ligue** (`report_alerts_update` com `enabled: true`).
 
 ### Regras do texto (a IA do Aviso NÃO é a IA do chat)
@@ -1096,7 +1101,7 @@ Caixas, Times, CSAT, SLA, Kanban, Agendamentos, Formulários, Origem dos Leads, 
 - **Antes de editar, leia o relatório de novo** (`lionchat_custom_dashboards_show`) e devolva TODOS os itens, com o `settings` de cada quadro
   igual ao lido. Quadro reenviado sem `settings` passa a mostrar a empresa inteira. Não mande `unavailable_reason`.
 - **Limites:** 24 itens, dos quais até 12 blocos montados à mão. Tamanho fora do limite do quadro é corrigido sozinho.
-- **Resumo diário no WhatsApp:** os quadros vão no texto, com os números de ontem e o filtro do padrão salvo. Só não serve o relatório que
+- **Resumo diário no WhatsApp:** os quadros vão no texto, com os números até ontem (em aviso de dias úteis, na segunda-feira, de sexta a domingo) e o filtro do padrão salvo. Só não serve o relatório que
   tem apenas mapas e listas de clientes.
 - **Campanhas:** o quadro conta mensagens enviadas no período; o cartão da campanha conta desde o começo.
 - CSAT e SLA da empresa inteira: administrador e quem tem "Gerenciar relatórios". Atendente comum recebe só os próprios números.

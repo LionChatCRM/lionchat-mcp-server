@@ -195,7 +195,9 @@ stage_id/inbox_id/sort_by/sort_direction/page foram REMOVIDOS, eram ignorados pe
   `{attribute_key, filter_operator, values[]}`, operadores: equal_to, not_equal_to, contains,
   does_not_contain, is_present, is_not_present. `custom_attribute_match`: 'all' (E) | 'any' (OU).
 
-ATENÇÃO: **sem paginação** — até 5000 cards, ordem created_at DESC, shape `{items, total, filters}`.
+ATENÇÃO: **sem paginação** — os 5.000 cards mais novos, ordem created_at DESC, shape `{items, total, filters}`; `total` é o número
+verdadeiro, mesmo acima disso. Só os números dos cards, sem limite: `ids_only=true` devolve `{ids, total}`. `open` inclui o card sem
+situação gravada. Em atributo de card do tipo opções, `equal_to` casa com qualquer opção marcada.
 NÃO há filtro por time aqui (por time: use o relatório agregado abaixo, ou filtre por agent_id).
 
 ## 4. Relatório agregado do Kanban — `lionchat_kanban_items_list_3`

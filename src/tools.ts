@@ -3,6 +3,7 @@
 
 import { z, ZodTypeAny } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { Config } from './config.js';
 import { LionChatClient } from './client.js';
 import {
@@ -10,6 +11,7 @@ import {
   buildQueryString,
   formatResponse,
   separateParams,
+  MAX_RESPONSE_LENGTH,
 } from './utils.js';
 import { readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
@@ -22,6 +24,8 @@ import {
   supportsFullResponse,
 } from './sanitize.js';
 import { blocksGuardRefusal } from './blocksGuard.js';
+import { strictParamsRefusal } from './strictParams.js';
+import { OFFERED_TOOL, shapeOffered } from './offeredList.js';
 
 // AIDEV-NOTE: Shape of each endpoint entry in endpoints.json
 interface EndpointParam {
@@ -33,6 +37,11 @@ interface EndpointParam {
   // AIDEV-NOTE: Wire key for Rails array query params (e.g. "priorities[]"). When set,
   // the schema exposes the clean `name` but the query string uses `query_name`.
   query_name?: string;
+  // AIDEV-NOTE: [conector-configura 27/12] so lidos com `strict_params` (strictParams.ts): valores aceitos (num objeto, de cada item)
+  // e tipo de cada item da lista.
+  allowed_values?: string[];
+  allowed_prefix?: string;
+  item_type?: string;
 }
 
 interface EndpointDef {
@@ -50,6 +59,9 @@ interface EndpointDef {
   // "so roda com o OK do usuario". O handler RECUSA a chamada sem `confirm: true`. Espelhado no
   // conector remoto (src/mcp/types.ts) — os dois leem o MESMO endpoints.json.
   confirm_required?: boolean;
+  // AIDEV-SECURITY: [conector-configura 27/12/2026] so passa campo declarado (strictParams.ts). Nasceu para a chave do sistema
+  // do cliente nunca passar pelo conector.
+  strict_params?: boolean;
 }
 
 // AIDEV-NOTE: Tool annotations based on HTTP method — informs MCP client about tool behavior
@@ -296,11 +308,14 @@ function registerSingleTool(
       description;
   }
 
-  server.tool(
-    endpoint.id,
-    description,
-    schema.shape,
-    annotations,
+  // AIDEV-SECURITY: [conector-configura 27/12/2026] com `server.tool(shape)` a biblioteca APAGA o campo desconhecido antes do handler:
+  // a chave sumia calada e a pessoa achava que tinha sido salva. `passthrough` entrega tudo, e o handler recusa com explicacao.
+  const register = (handler: (params: Record<string, unknown>) => Promise<CallToolResult>) =>
+    endpoint.strict_params
+      ? server.registerTool(endpoint.id, { description, inputSchema: schema.passthrough(), annotations }, handler)
+      : server.tool(endpoint.id, description, schema.shape, annotations, handler);
+
+  register(
     async (params: Record<string, unknown>) => {
       try {
         // AIDEV-NOTE: Block execution if file param was actually provided
@@ -325,6 +340,19 @@ function registerSingleTool(
               ],
               isError: true,
             };
+          }
+        }
+
+        // AIDEV-SECURITY: [conector-configura 27/12] ANTES do `confirm`: pedir o OK de um pedido com chave dentro faria a IA
+        // reenviar a propria chave. Espelha o runner.ts do remoto.
+        if (endpoint.strict_params) {
+          const refusal = strictParamsRefusal(endpoint.id, params, endpoint.params, [
+            'account_id',
+            FULL_RESPONSE_PARAM,
+            CONFIRM_PARAM,
+          ]);
+          if (refusal) {
+            return { content: [{ type: 'text' as const, text: refusal }], isError: true };
           }
         }
 
@@ -367,6 +395,9 @@ function registerSingleTool(
         // catch-all default->body do separateParams mandaria o campo pro Rails.
         delete paramsWithoutAccount[CONFIRM_PARAM];
 
+        // AIDEV-NOTE: [lista-grande 27/12] `names` filtra a resposta AQUI (offeredList.ts); o LionChat nao conhece o campo.
+        if (endpoint.id === OFFERED_TOOL) delete paramsWithoutAccount['names'];
+
         const { pathParams, queryParams, bodyParams } = separateParams(
           paramsWithoutAccount,
           endpoint.params,
@@ -391,7 +422,7 @@ function registerSingleTool(
           () =>
             client.request({
               method: 'GET',
-              path: `/api/v1/accounts/${effectiveAccountId}/canned_responses`,
+              path: substitutePath('/api/v1/accounts/{account_id}/canned_responses', effectiveAccountId, {}),
             })
         );
         if (blocksRefusal) {
@@ -411,7 +442,7 @@ function registerSingleTool(
           content: [
             {
               type: 'text' as const,
-              text: formatResponse(result, {
+              text: formatResponse(endpoint.id === OFFERED_TOOL ? shapeOffered(result, params['names'], MAX_RESPONSE_LENGTH) : result, {
                 slim: !fullResponse,
                 toolId: endpoint.id,
               }),

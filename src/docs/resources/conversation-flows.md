@@ -739,7 +739,8 @@ Todos os formatos abaixo foram conferidos linha a linha em `app/services/action_
 | `add_label` / `remove_label` | `["etiqueta1", "etiqueta2"]`. Em `remove_label` (e `remove_contact_label`), `["__all__"]` remove TODAS as etiquetas (09/11/2026) |
 | `assign_agent` | `[70]` — o agente precisa ser membro da caixa. `["nil"]` desatribui |
 | `assign_team` | `[3]`. `["nil"]` desatribui |
-| `assign_captain_assistant` | `[17]` ou `[{"assistant_id": 17, "proactive": true}]` — `proactive` false = a IA assume mas nao fala na hora |
+| `assign_captain_assistant` | `[17]` ou `[{"assistant_id": 17, "proactive": true}]` — `proactive` false = a IA assume mas nao fala na hora. Com `proactive: true`, em `conversation_created` e `conversation_opened`, a IA espera o cliente escrever quando a conversa nasceu ou reabriu por uma LIGACAO (28/12/2026) |
+| `set_lead_origin` | `[{"origin": "facebook", "target": "conversation"}]` — `origin` obrigatoria: `facebook`, `instagram`, `google`, `tiktok`, `linkedin`, `email`, `messenger`, `audience_network`, `booking`, `direct` ou `custom:<slug>` de uma origem ATIVA da conta. `target`: `conversation` (padrao) ou `contact`. So em regra de evento de conversa |
 | `deactivate_captain` | `[]` — desliga o AI Agente da conversa (novo 10/09/2026; a macro também tem) |
 | `send_email_to_team` | `[{"team_ids": [1], "message": "texto"}]` — so times desta conta; time de outra conta na lista e ignorado |
 | `send_webhook_event` | `["https://..."]` |
