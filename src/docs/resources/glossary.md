@@ -259,6 +259,9 @@ comportamento intencional.
 - `guardrails`: array de limites duros injetados no prompt (ex: anti-pitch)
 - `response_guidelines`: array de diretrizes de estilo de resposta
 - `config.feature_memory`: gera notas no contato ao resolver conversas
+- **Sobre o contato** (`lionchat_contacts_about_items_*`): textos e arquivos que a EMPRESA registra para a IA usar com UMA
+  pessoa. Título: a IA vê sempre. Conteúdo: chega por busca. Diferente de **nota**: nota escrita por alguém da equipe é
+  interna e a IA de atendimento não lê; ela lê só as notas que ela mesma escreveu
 - `config.feature_faq`: gera FAQs sugeridas ao resolver conversas
 - `config.feature_follow_up` + `config.follow_up_steps`: follow-up automático em cadência de até
   3 etapas (cada ≥5 min, **soma ≤1380 min = 23h**, não 24h) quando o cliente some — motor dedicado

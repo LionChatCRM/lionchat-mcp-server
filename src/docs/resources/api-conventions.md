@@ -148,7 +148,9 @@ O servidor responde **401** (não 403) quando o usuário do token não tem a per
 - **Respostas de formulário** (`lead_forms_responses_list/show`, `lead_forms_stats`, `lead_forms_test_run`): administrador ou
   **Gerenciar Formulários**. As respostas de UM contato continuam em `contacts_form_entries_list`.
 - **Mesclar contatos** (`contacts_create_4` — "Mesclar Contatos", `POST actions/contact_merge`): administrador ou **Gerenciar contatos**
-  (mesclar apaga uma das fichas).
+  (mesclar apaga uma das fichas). Visitante do chat do site que digitou o e-mail de um cliente fica em ficha separada até a equipe
+  vincular: mesclar é vincular. Quem fica (`base_contact_id`) tem de ser o CLIENTE, e confirme com o usuário que a identidade foi
+  conferida. Não tem desfazer.
 - **Configuração do Kanban** (`kanban_config_update`): motivos de ganho/perda = qualquer usuário; campos do card, checklists e
   `config` = administrador ou **Gerenciar Funis**; webhook e liga/desliga = só administrador. A recusa lista as chaves barradas.
 - **Card do Kanban**: `kanban_items_show/update` e os arquivos do card devolvem **404** para card que o usuário não enxerga no

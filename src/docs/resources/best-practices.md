@@ -1401,3 +1401,22 @@ conta. O histórico fica.
 **Erros comuns às ferramentas:** `401` = falta permissão (o token de anúncios é só de administrador); `404` = a caixa não é de
 WhatsApp, está desativada ou não é desta conta; `422` = número ou token em formato inválido; `503` = esta instalação ainda não
 tem a função; `429` = muitos testes seguidos, espere um pouco.
+
+## Ensinar a IA sobre UM contato (aba "Sobre o contato", 2026-12)
+
+- Pedido do tipo "quero que a IA saiba que a Marina paga 350" ou "a IA precisa ver os dados do meu sistema": use
+  `lionchat_contacts_about_items_create` (não crie nota: a IA de atendimento não lê nota da equipe).
+- O que ela não pode esquecer vai no **título** (até 80 letras, aparece em toda resposta). O resto vai no texto, em frases
+  curtas, um assunto por linha: ela recebe só os trechos parecidos com a conversa.
+- Dado que vem de um banco externo ou CRM: `lionchat_contacts_about_items_upsert_external` com o código do registro. Reenviar
+  igual não custa nada; mudou, atualiza o mesmo item. Um item por assunto rende respostas melhores que um item com tudo.
+- Só registre o que o cliente pode saber: a IA pode repetir para ele. Senha, documento sensível e comentário interno, nunca.
+- **Arquivo** (proposta, contrato, planilha do cliente): `lionchat_upload_create` com `external_url` (link público de download) devolve
+  um `blob_id`; mande-o em `file_blob_id` no `lionchat_contacts_about_items_create`, com o título e sem `content`. Aceita PDF, Word
+  (.docx), Excel (.xlsx), CSV e TXT. Arquivo do computador não sobe pelo conector: peça um link ou oriente a subir pela aba.
+- Depois confira com `lionchat_contacts_about_items_show`: `ready` (a IA já usa), `partial` (leu parte, com `pages_read` de
+  `pages_total`), `failed` (o motivo está em `status_reason`), `waiting` (falta a chave da OpenAI). Falhou por chave ou saldo: corrija e
+  use `lionchat_contacts_about_items_retry`. Falhou pelo arquivo (senha, sem texto): troque o arquivo com `_update` + `file_blob_id`.
+- Registro que saiu do CRM: `lionchat_contacts_about_items_destroy_external` com o mesmo código.
+- Limites: 20 itens por contato, 20 mil letras por texto. Vale para a conta com Agente de IA.
+- Conteúdo que vale para TODOS os clientes é da base de conhecimento do agente (`captain_documents`), não daqui.

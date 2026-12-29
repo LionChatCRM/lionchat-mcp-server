@@ -524,7 +524,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/contacts/{id}/notes",
   "title": "Listar Notas do Contato",
-  "description": "Lista as notas do contato (mais recentes).",
+  "description": "Lista as notas do contato (mais recentes). A IA que atende o cliente le so as notas escritas por ela mesma; nota de uma pessoa da equipe e interna. Para a IA saber de algo, use lionchat_contacts_about_items_create.",
   "category": "Contatos",
   "params": [
    {
@@ -552,7 +552,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/contacts/{id}/notes",
   "title": "Criar Nota do Contato",
-  "description": "Cria uma nota no contato. Obrigatorio: content.",
+  "description": "Cria uma nota INTERNA no contato, em nome do dono do token. Obrigatorio: content. A IA que atende o cliente NAO le nota da equipe: para ela saber de algo, use lionchat_contacts_about_items_create.",
   "category": "Contatos",
   "params": [
    {
@@ -28258,6 +28258,318 @@
     "required": true,
     "description": "ID do VINCULO (de _list), nao do contato"
    }
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_list",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items",
+  "title": "Listar \"Sobre o contato\"",
+  "description": "Aba 'Sobre o contato': o que a EMPRESA quer que a IA de atendimento saiba desta pessoa. Lista os itens sem o texto (use _show para ler um). So existe em conta com Agente de IA; sem ele responde 404.",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   }
+  ],
+  "returns": "{ payload: [{ id, kind (text|file), title, external_id, status, updated_at, file }], meta: { max_items } }. status: reading (lendo), waiting (falta a chave da OpenAI), ready (pronto), partial (lido em parte), failed (nao foi possivel ler, com status_reason)",
+  "common_use_cases": [
+   "Ver o que a IA sabe sobre um contato",
+   "Conferir se um item ja foi lido"
+  ],
+  "related_tools": [
+   "lionchat_contacts_about_items_show",
+   "lionchat_contacts_about_items_create",
+   "lionchat_contacts_about_items_upsert_external"
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_show",
+  "method": "GET",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items/{id}",
+  "title": "Ver Item de \"Sobre o contato\"",
+  "description": "Aba 'Sobre o contato': o que a EMPRESA quer que a IA de atendimento saiba desta pessoa. Traz o texto do item. Item de arquivo traz o nome e o link do arquivo.",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   },
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do item (de lionchat_contacts_about_items_list)"
+   }
+  ],
+  "returns": "item com content",
+  "common_use_cases": [
+   "Ler o texto antes de alterar"
+  ],
+  "related_tools": [
+   "lionchat_contacts_about_items_list",
+   "lionchat_contacts_about_items_create",
+   "lionchat_contacts_about_items_upsert_external"
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_create",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items",
+  "title": "Escrever em \"Sobre o contato\"",
+  "description": "ACAO DE ESCRITA. Aba 'Sobre o contato': o que a EMPRESA quer que a IA de atendimento saiba desta pessoa. Cria um item de TEXTO (mande `content`) ou de ARQUIVO (mande `file_blob_id`), nunca os dois. Para arquivo: 1) lionchat_upload_create com `external_url` (link publico de download); 2) use o `blob_id` devolvido aqui; 3) confira a leitura com lionchat_contacts_about_items_show (status ready, partial ou failed). Ate 20 itens por contato. O item fica disponivel para a IA em poucos segundos. A IA pode usar este conteudo para responder o proprio contato: nunca grave o que ele nao pode saber (para isso existem as notas da equipe, que a IA de atendimento nao le).",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Titulo, ate 80 letras. A IA ve o titulo em TODA resposta: ponha aqui o que ela nao pode esquecer (ex.: 'Preco combinado: R$ 350 por mes')"
+   },
+   {
+    "name": "content",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Texto, ate 20.000 letras. Frases curtas, um assunto por linha. A IA recebe so os trechos parecidos com a conversa. Obrigatorio em item de texto"
+   },
+   {
+    "name": "file_blob_id",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Para item de ARQUIVO: o blob_id devolvido por lionchat_upload_create (que sobe o arquivo por link publico). PDF, Word (.docx), Excel (.xlsx), CSV ou TXT"
+   }
+  ],
+  "returns": "item criado (201), status reading",
+  "common_use_cases": [
+   "Registrar preferencias, combinados e historico para a IA usar",
+   "Preparar um contato antes do primeiro atendimento",
+   "Subir a proposta, o contrato ou a planilha do cliente para a IA consultar"
+  ],
+  "related_tools": [
+   "lionchat_upload_create",
+   "lionchat_contacts_about_items_list",
+   "lionchat_contacts_about_items_show",
+   "lionchat_contacts_about_items_upsert_external"
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_update",
+  "method": "PATCH",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items/{id}",
+  "title": "Alterar Item de \"Sobre o contato\"",
+  "description": "ACAO DE ESCRITA. Aba 'Sobre o contato': o que a EMPRESA quer que a IA de atendimento saiba desta pessoa. Muda so os campos enviados; `content` SUBSTITUI o texto inteiro (leia com _show antes para nao perder o que ja havia). Em item de arquivo, `file_blob_id` troca o arquivo e a leitura recomeca. A IA pode usar este conteudo para responder o proprio contato: nunca grave o que ele nao pode saber (para isso existem as notas da equipe, que a IA de atendimento nao le).",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   },
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do item (de lionchat_contacts_about_items_list)"
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Titulo, ate 80 letras. A IA ve o titulo em TODA resposta: ponha aqui o que ela nao pode esquecer (ex.: 'Preco combinado: R$ 350 por mes')"
+   },
+   {
+    "name": "content",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Texto, ate 20.000 letras. Frases curtas, um assunto por linha. A IA recebe so os trechos parecidos com a conversa"
+   },
+   {
+    "name": "file_blob_id",
+    "type": "string",
+    "location": "body",
+    "required": false,
+    "description": "Para item de ARQUIVO: o blob_id devolvido por lionchat_upload_create (que sobe o arquivo por link publico). PDF, Word (.docx), Excel (.xlsx), CSV ou TXT"
+   }
+  ],
+  "returns": "item atualizado",
+  "common_use_cases": [
+   "Corrigir ou completar o que a IA sabe"
+  ],
+  "related_tools": [
+   "lionchat_upload_create",
+   "lionchat_contacts_about_items_list",
+   "lionchat_contacts_about_items_show",
+   "lionchat_contacts_about_items_create",
+   "lionchat_contacts_about_items_upsert_external"
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_destroy",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items/{id}",
+  "title": "Excluir Item de \"Sobre o contato\"",
+  "description": "ACAO DE ESCRITA, SEM VOLTA. Exclui o item e o arquivo; a IA para de usar na hora.",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   },
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do item (de lionchat_contacts_about_items_list)"
+   }
+  ],
+  "returns": "200 sem corpo",
+  "common_use_cases": [
+   "Remover informacao antiga ou errada"
+  ],
+  "related_tools": [
+   "lionchat_contacts_about_items_list",
+   "lionchat_contacts_about_items_show",
+   "lionchat_contacts_about_items_create",
+   "lionchat_contacts_about_items_upsert_external"
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_upsert_external",
+  "method": "PUT",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items/external/{external_id}",
+  "title": "Sincronizar \"Sobre o contato\" pelo Codigo Externo",
+  "description": "ACAO DE ESCRITA. Aba 'Sobre o contato': o que a EMPRESA quer que a IA de atendimento saiba desta pessoa. Cria ou atualiza pelo codigo do SEU sistema: se o contato ja tem item com esse external_id, atualiza; senao, cria. Reenviar o mesmo conteudo nao grava nem recalcula nada. Use para manter a ficha em dia a partir de um banco externo ou CRM. A IA pode usar este conteudo para responder o proprio contato: nunca grave o que ele nao pode saber (para isso existem as notas da equipe, que a IA de atendimento nao le).",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   },
+   {
+    "name": "external_id",
+    "type": "string",
+    "location": "path",
+    "required": true,
+    "description": "Codigo do registro no seu sistema (unico dentro do contato), ex.: 'crm-123'"
+   },
+   {
+    "name": "title",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Titulo, ate 80 letras. A IA ve o titulo em TODA resposta: ponha aqui o que ela nao pode esquecer (ex.: 'Preco combinado: R$ 350 por mes')"
+   },
+   {
+    "name": "content",
+    "type": "string",
+    "location": "body",
+    "required": true,
+    "description": "Texto, ate 20.000 letras. Frases curtas, um assunto por linha. A IA recebe so os trechos parecidos com a conversa"
+   }
+  ],
+  "returns": "item criado ou atualizado",
+  "common_use_cases": [
+   "Sincronizar dados de um CRM ou banco externo para a IA consultar"
+  ],
+  "related_tools": [
+   "lionchat_contacts_about_items_list",
+   "lionchat_contacts_about_items_show",
+   "lionchat_contacts_about_items_create"
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_retry",
+  "method": "POST",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items/{id}/retry",
+  "title": "Ler de Novo um Item de \"Sobre o contato\"",
+  "description": "Manda ler de novo um item que falhou ou ficou parado (`retryable: true` em _list e _show), por exemplo depois de colocar credito na OpenAI. Item ja lido nao muda. Arquivo com senha ou sem texto continua falhando: troque o arquivo com _update.",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   },
+   {
+    "name": "id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do item (de lionchat_contacts_about_items_list)"
+   }
+  ],
+  "returns": "item, status reading quando a leitura recomecou",
+  "common_use_cases": [
+   "Retomar a leitura depois de corrigir a chave ou o saldo da OpenAI"
+  ],
+  "related_tools": [
+   "lionchat_contacts_about_items_list",
+   "lionchat_contacts_about_items_show",
+   "lionchat_contacts_about_items_create"
+  ]
+ },
+ {
+  "id": "lionchat_contacts_about_items_destroy_external",
+  "method": "DELETE",
+  "path": "/api/v1/accounts/{account_id}/contacts/{contact_id}/about_items/external/{external_id}",
+  "title": "Excluir de \"Sobre o contato\" pelo Codigo Externo",
+  "description": "ACAO DE ESCRITA, SEM VOLTA. Exclui o item criado com esse external_id (par do upsert_external), quando o registro deixou de existir no seu sistema. A IA para de usar na hora. Codigo que nao existe responde 404.",
+  "category": "Contatos",
+  "params": [
+   {
+    "name": "contact_id",
+    "type": "integer",
+    "location": "path",
+    "required": true,
+    "description": "ID do contato"
+   },
+   {
+    "name": "external_id",
+    "type": "string",
+    "location": "path",
+    "required": true,
+    "description": "Codigo do registro no seu sistema (unico dentro do contato), ex.: 'crm-123'"
+   }
+  ],
+  "returns": "200 sem corpo",
+  "common_use_cases": [
+   "Remover da ficha o que saiu do CRM ou do banco externo"
+  ],
+  "related_tools": [
+   "lionchat_contacts_about_items_upsert_external",
+   "lionchat_contacts_about_items_list"
   ]
  },
  {
