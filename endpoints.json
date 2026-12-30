@@ -18830,7 +18830,7 @@
   "method": "GET",
   "path": "/api/v1/accounts/{account_id}/custom_webhook_integrations",
   "title": "Listar Webhooks Personalizados",
-  "description": "Retorna a(s) configuracao(oes) de webhook Personalizado.",
+  "description": "Retorna a(s) configuracao(oes) de webhook Personalizado. Site WordPress ligado pelo plugin vem na mesma lista, com `site` preenchido e `token`/`webhook_url` vazios (esperado, nao e defeito).",
   "category": "Integracoes E-commerce",
   "params": [],
   "returns": "array de configuracoes de webhook",
@@ -18850,7 +18850,7 @@
   "method": "POST",
   "path": "/api/v1/accounts/{account_id}/custom_webhook_integrations",
   "title": "Criar Webhook Personalizado",
-  "description": "Cria a integracao de webhook Personalizado.",
+  "description": "Cria a integracao de webhook Personalizado. Nao serve para ligar um site WordPress: isso e feito pelo botao de conectar dentro do plugin.",
   "category": "Integracoes E-commerce",
   "params": [
    {
@@ -18955,7 +18955,7 @@
   "method": "PUT",
   "path": "/api/v1/accounts/{account_id}/custom_webhook_integrations/{id}",
   "title": "Atualizar Webhook Personalizado",
-  "description": "Atualiza a integracao de webhook Personalizado.",
+  "description": "Atualiza a integracao de webhook Personalizado, inclusive a de um site WordPress (o que cada formulario dispara fica em `event_automation_mapping`). Leia a atual antes: `field_mapping` e `event_automation_mapping` sao trocados INTEIROS.",
   "category": "Integracoes E-commerce",
   "params": [
    {

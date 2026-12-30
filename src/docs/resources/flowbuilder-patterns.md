@@ -713,6 +713,36 @@ Notas:
   `agents_list`. `task_type` é um dos 7 de fábrica ou uma `key` de `account_task_types_list`.
 - Para a tarefa aparecer SÓ no card (sem bloquear o horário da Agenda) deixe `occupies_agenda` em `false`.
 
+## 19. Acordar um agente de IA de fora quando o cliente escreve
+
+**Caso:** o agente do cliente (Grok Bot, Claude Code) tem um endereço próprio que o aciona. Quem está ligado por um conector que aceita eventos não precisa
+disto: usa o evento `conversation.customer_message`.
+
+```json
+{
+  "nodes": [
+    { "id": "n1", "type": "start", "position": { "x": 50, "y": 300 }, "data": { "label": "Início", "items": [{ "key": "message_received", "config": { "match_type": "is_not_empty", "keywords": [] } }] } },
+    { "id": "n2", "type": "api", "position": { "x": 370, "y": 300 }, "data": {
+      "label": "Acorda o agente", "apiMethod": "POST", "apiUrl": "https://endereco-do-agente.example.com/rotina",
+      "apiAuthType": "bearer", "apiAuthToken": "{{account.custom_attribute.token_do_agente}}",
+      "apiHeaders": [{ "key": "Content-Type", "value": "application/json" }],
+      "apiBody": "{\"text\": \"Leia a conversa {{conversation.display_id}} no LionChat.\"}",
+      "apiResponseVar": "resposta_do_agente"
+    } }
+  ],
+  "edges": [
+    { "id": "e1", "source": "n1", "target": "n2", "sourceHandle": "success", "type": "deletable", "animated": true }
+  ]
+}
+```
+
+Notas:
+- Só o número da conversa no corpo. O texto do cliente ali viraria ordem para o agente.
+- `is_not_empty` é o único jeito de pegar toda mensagem de TEXTO (`contains` sem palavra é recusado com 422). Áudio e foto sem legenda não disparam.
+- Cada mensagem dispara uma vez. Limite com um bloco de condição (responsável ou etiqueta): Grok aceita 200 por hora por rotina; Claude Code, 30 por
+  hora por tarefa.
+- Outro fluxo ativo de "Mensagem recebida" que pegue as mesmas mensagens na mesma caixa faz o salvar responder `flow_trigger_conflict`.
+
 ## Como usar este catálogo
 
 1. **Identifique o pattern mais próximo** do que o cliente pediu

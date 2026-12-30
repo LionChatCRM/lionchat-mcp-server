@@ -212,12 +212,17 @@ A KEY é o slug interno (`novo_lead`). O `name` é o que aparece na UI ("Novo Le
 - `per_page` (int, máximo 100 clamp server-side) — **page-size é por-endpoint e às vezes FIXO**
 
 > **Atenção: vários endpoints IGNORAM `per_page` e usam um tamanho fixo.** Exemplos confirmados:
-> - **Conversas** (`conversations_list`): 25 fixo (`CONVERSATION_RESULTS_PER_PAGE`, default 25) — `per_page` é ignorado.
-> - **Contatos** (`contacts_list`): 15 fixo (`RESULTS_PER_PAGE = 15`) — `per_page` é ignorado.
+> - **Conversas** (`conversations_list`): 25 — pelo conector, `per_page` é ignorado.
+> - **Contatos** (`contacts_list`): 15 — pelo conector, `per_page` é ignorado.
+> - **Cards do Kanban** (`kanban_items_list`): 50 — pelo conector, `per_page` é ignorado.
 > - **Busca de mensagens** (`messages_search`): 20 fixo.
 >
 > Nesses casos, NÃO confie em `per_page` pra trazer 100 de uma vez — pagine via `page`
 > (`page=1`, `page=2`, ...) e use `meta.total_count` pra saber quando parar.
+>
+> **Programa que usa a chave de API direto** (sem o conector) é diferente: nessas listas `per_page` vale até 100 (só aumenta a
+> página; abaixo do padrão é ignorado) e `messages?before=` traz 100 por vez. Quem escreve um programa assim deve parar só
+> quando a página vier vazia, nunca porque veio menos do que pediu.
 
 ### Resposta típica
 
@@ -248,7 +253,7 @@ Ou para listas grandes (cursors):
 
 ### Estratégia recomendada
 
-- Para listar tudo: **NÃO** itere infinitamente. Quando o endpoint respeita `per_page`, `per_page=100` + 1 página é geralmente suficiente. Quando o page-size é FIXO (conversas=25, contatos=15, busca de msg=20), pagine por `page` e pare ao bater `meta.total_count`.
+- Para listar tudo: **NÃO** itere infinitamente. Quando o endpoint respeita `per_page`, `per_page=100` + 1 página é geralmente suficiente. Quando o page-size é FIXO pelo conector (conversas=25, contatos=15, cards=50, busca de msg=20), pagine por `page` e pare ao bater `meta.total_count`.
 - Para "quantos X tem": prefira endpoints `meta` ou `count`.
 - Para encontrar X específico: prefira `search` ou `filter` (server-side).
 
@@ -650,6 +655,21 @@ Regras do gravador (valem pra Webhook Universal, Meta Lead e os 9 gateways de pa
   sim/não) e **descarta** o que não entende — texto num atributo de Número não é gravado (e não dá
   erro: aparece só no log do servidor). Confira o tipo em `custom_attributes_list` antes de mapear.
 - **Silencioso**: atributo gravado por integração NÃO dispara automação, flow nem webhook de saída.
+- **Origem do lead (30/12/2026)**: quando os dados mapeados para a conversa trazem campanha (`utm_*`, código de clique de anúncio), a conversa
+  já nasce com a plataforma de origem, sem esperar o cliente responder. Sem dado de campanha, nada é preenchido. Origem que já existe, ou escolhida à mão,
+  não muda.
+
+**Telefone (30/12/2026):** número de fora do Brasil escrito com `+` e o código do país (`+1 305 555 0100`) entra como veio. Sem o `+`, ou em países cujo
+número tem a mesma forma de um brasileiro (Chile, Peru, Dinamarca, Noruega, Singapura e fixo da Espanha), continua sendo lido como brasileiro.
+
+**Envio repetido (30/12/2026):** se o sistema que manda o lead incluir no pacote um `lionchat_submission_id` próprio de cada envio (16 a 64 letras,
+números ou hífen), mandar o mesmo de novo em até 30 dias responde `{"status": "duplicate", "event_id": <o primeiro>}` e não cria outro lead.
+
+**Site WordPress ligado pelo plugin (30/12/2026):** aparece na mesma lista (`lionchat_ecommerce_webhooks_list`) com `site` preenchido e com `token` e
+`webhook_url` **vazios. Isso é o esperado, não é defeito**: o plugin se liga por um botão e não usa endereço para colar. Não dá para criar essa ligação pela
+API: a pessoa clica em conectar dentro do plugin, no WordPress. Depois, cada formulário do site é um valor de `known_event_values`, e o que ele dispara
+fica em `event_automation_mapping`. Quem não é administrador, mas pode gerenciar automações ou fluxos, vê e edita só essas linhas; nelas, escolher automação
+exige a permissão de automações, e campo do sistema não pode ser mapeado (422 com o motivo).
 
 ### Import de histórico do WhatsApp Cloud (2026-06)
 

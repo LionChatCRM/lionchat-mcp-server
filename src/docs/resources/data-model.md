@@ -882,6 +882,7 @@ WhatsappForm (Formulário do WhatsApp — formulário nativo da Meta, 17/10/2026
 CustomWebhookIntegration (Webhook Universal — entrada)
 ├── account_id (FK)
 ├── name / token (URL única) / active
+├── site (só leitura; preenchido = site WordPress ligado pelo plugin, com `token` e `webhook_url` vazios de propósito, 30/12/2026)
 ├── field_mapping (jsonb — caminho do payload → destino: campo nativo, `contact_attr_<k>`,
 │   `conversation_attr_<k>` (2026-08-21 — entra com o próximo deploy do app depois de 21/08/2026),
 │   `cadastral_<k>`, `social_<k>`; aceita índice de array: messages.0.content)
