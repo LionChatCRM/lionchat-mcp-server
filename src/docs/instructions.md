@@ -301,7 +301,8 @@ lionchat_conversations_messages_list (conversation_id: 123)
 
 **Telefone com ou sem o nono dígito (desde 05/09/2026):** a busca do passo 1 acha o contato
 mesmo que ele esteja salvo na OUTRA forma do celular brasileiro (com o 9 quando você busca sem, e
-vice-versa). Não precisa buscar duas vezes. Se mesmo assim `lionchat_contacts_create` devolver 422
+vice-versa). Não precisa buscar duas vezes. O mesmo vale para o celular do México, com `+52` ou `+521`. Quem
+tem as duas fichas aparece duas vezes, a do número buscado primeiro. Se mesmo assim `lionchat_contacts_create` devolver 422
 com `attributes: ["phone_number"]`, o contato já existe — busque de novo e ATUALIZE em vez de criar.
 Nunca tente "resolver" trocando a forma do número no create: a criação recusa as duas formas de
 propósito (a recusa protege contra ficha em dobro).
