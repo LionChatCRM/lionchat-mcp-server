@@ -195,8 +195,9 @@ stage_id/inbox_id/sort_by/sort_direction/page foram REMOVIDOS, eram ignorados pe
   `{attribute_key, filter_operator, values[]}`, operadores: equal_to, not_equal_to, contains,
   does_not_contain, is_present, is_not_present. `custom_attribute_match`: 'all' (E) | 'any' (OU).
 
-ATENÇÃO: **sem paginação** — os 5.000 cards mais novos, ordem created_at DESC, shape `{items, total, filters}`; `total` é o número
-verdadeiro, mesmo acima disso. Só os números dos cards, sem limite: `ids_only=true` devolve `{ids, total}`. `open` inclui o card sem
+**Paginação (31/12/2026):** ordem created_at DESC, shape `{items, total, page, per_page, has_more, filters}`; `total` é o número verdadeiro.
+Sem `page`, vêm os 200 cards mais novos. Para percorrer tudo, mande `page=1`, `page=2`... (25 por página; `per_page` até 50) enquanto
+`has_more` for true. Para CONTAR, leia `total`: não some páginas. Só os números dos cards, sem limite: `ids_only=true` devolve `{ids, total}`. `open` inclui o card sem
 situação gravada. Em atributo de card do tipo opções, `equal_to` casa com qualquer opção marcada.
 NÃO há filtro por time aqui (por time: use o relatório agregado abaixo, ou filtre por agent_id).
 
@@ -209,6 +210,11 @@ Params: `funnel_id` (obrigatório), `from`, `to`, `user_ids[]` (agentes), `team_
 `win_reason_ids[]` (só ganhos com esses motivos — o código do motivo em `lionchat_kanban_config_list`; desde 02/10/2026)
 e `include_shared_sales` (true = traz o quadro "sozinho x compartilhadas", ver abaixo; 13/10/2026).
 É a ferramenta certa pra "relatório de vendas/ganhos do mês por agente ou time".
+
+**Resposta `{status: "calculating", retry_after: 10}` (31/12/2026):** funil com mais de 3.000 cards é calculado em segundo plano. NÃO é erro:
+espere os segundos indicados e repita o MESMO pedido, com os mesmos parâmetros. A conta segue rodando e o resultado fica guardado. Não troque o
+período para "ficar mais leve" nem dispare vários pedidos juntos. Se vier erro com `code: report_failed`, a conta falhou de verdade: espere alguns
+minutos antes de pedir outra vez. Vale também para o quadro do Kanban lido por `lionchat_custom_dashboards_widget_data`.
 
 **Co-participante da venda (13/10/2026).** No ganho dá para marcar, além do vendedor, UM co-participante (ex.: o SDR
 que trouxe a venda — ver `lionchat://docs/kanban-deep-dive`, seção "Co-participante da venda"). O relatório mostra isso
@@ -446,7 +452,7 @@ mande só um dos dois.
 
 > **CUIDADO — operador inválido NÃO dá erro, ALARGA o resultado.** Se `*_relative` vier com um
 > operador fora da lista, ou `last_days`/`days_ago`/`days_before` sem número válido, o atalho é
-> **ignorado em silêncio**: a resposta volta com MAIS cards (até 5.000) e a tela ainda mostra o selo
+> **ignorado em silêncio**: a resposta volta com MAIS cards e a tela ainda mostra o selo
 > de "filtrado". Como o quadro tem **ação em massa, inclusive excluir**, nunca use o retorno de um
 > filtro de data para uma ação destrutiva sem conferir a contagem antes. (Em condição de ATRIBUTO o
 > comportamento é o oposto e seguro: valor inválido fecha o filtro e devolve vazio.)
